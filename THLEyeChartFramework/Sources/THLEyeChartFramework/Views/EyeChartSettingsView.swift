@@ -3,6 +3,9 @@ import THLTVTopShelf
 import UIKit
 
 struct EyeChartSettingsView: View {
+    var focusTrigger: Int = 0
+    var onRequestFocusSidebar: () -> Void = {}
+
     private enum SettingsSection: String, CaseIterable, Identifiable {
         case desktop = "桌面图标与 Top Shelf"
         case contact = "联系反馈"
@@ -20,6 +23,7 @@ struct EyeChartSettingsView: View {
     }
 
     @State private var selectedSection: SettingsSection = .desktop
+    @FocusState private var focusedSection: SettingsSection?
     @State private var currentIconName: String? = UIApplication.shared.alternateIconName
     @State private var showingAppIconPicker = false
     @State private var showingTopShelfPicker = false
@@ -60,21 +64,23 @@ struct EyeChartSettingsView: View {
     }
 
     private var topShelfConfig: THLTVTopShelfConfiguration {
-        let primaryBg = UIColor(EyeChartTheme.background)
-        let secondaryBg = UIColor(EyeChartTheme.surfaceElevated)
-        let cardBg = UIColor(EyeChartTheme.surfaceCard)
-        let focusedBg = UIColor(EyeChartTheme.surfaceFocused)
-        let accent = UIColor(EyeChartTheme.accent)
+        let accent = UIColor(EyeChartTheme.primary).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let bg = UIColor(EyeChartTheme.background).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let secondaryBg = UIColor(EyeChartTheme.surfaceElevated).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let cardBg = UIColor(EyeChartTheme.surfaceCard).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let focusedBg = UIColor(EyeChartTheme.surfaceFocused).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let border = UIColor(EyeChartTheme.borderSubtle).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+
         let theme = THLTVTopShelfTheme(
-            backgroundColor: primaryBg,
+            backgroundColor: bg,
             secondaryBackgroundColor: secondaryBg,
             cardBackgroundColor: cardBg,
             cardFocusedBackgroundColor: focusedBg,
             primaryTextColor: .white,
             secondaryTextColor: UIColor.white.withAlphaComponent(0.72),
             accentColor: accent,
-            accentTextColor: .black,
-            borderColor: UIColor.white.withAlphaComponent(0.14),
+            accentTextColor: .white,
+            borderColor: border,
             badgeBackgroundColor: accent.withAlphaComponent(0.16),
             badgeTextColor: accent
         )
@@ -98,6 +104,7 @@ struct EyeChartSettingsView: View {
                 Text("应用设置")
                     .font(.title2.weight(.bold))
                     .foregroundStyle(EyeChartTheme.textPrimary)
+                    .padding(.top, 52)
                     .padding(.bottom, 8)
 
                 ForEach(SettingsSection.allCases) { section in
@@ -108,7 +115,7 @@ struct EyeChartSettingsView: View {
                         HStack(spacing: 12) {
                             Image(systemName: section.iconName)
                                 .font(.headline)
-                                .foregroundStyle(isSelected ? EyeChartTheme.accent : EyeChartTheme.textSecondary)
+                                .foregroundStyle(isSelected ? EyeChartTheme.primary : EyeChartTheme.textSecondary)
                                 .frame(width: 24)
                             Text(section.rawValue)
                                 .font(.headline)
@@ -120,7 +127,13 @@ struct EyeChartSettingsView: View {
                     }
                     .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 16, isSelected: isSelected))
                     .focusEffectDisabled()
+                    .focused($focusedSection, equals: section)
                     .accessibilityIdentifier("eyechart.settings.section.\(sectionId(section))")
+                    .onMoveCommand { direction in
+                        if direction == .left {
+                            onRequestFocusSidebar()
+                        }
+                    }
                 }
 
                 Spacer()
@@ -138,11 +151,15 @@ struct EyeChartSettingsView: View {
                         aboutPanel
                     }
                 }
+                .padding(.top, 24)
                 .padding(.bottom, 32)
             }
         }
-        .padding(36)
-        .background(EyeChartTheme.background)
+        .padding(.horizontal, 44)
+        .padding(.vertical, 24)
+        .onChange(of: focusTrigger) { _, _ in
+            focusedSection = selectedSection
+        }
         .fullScreenCover(isPresented: $showingAppIconPicker) {
             THLTVAppIconPickerView(configuration: topShelfConfig)
                 .ignoresSafeArea()
@@ -176,7 +193,7 @@ struct EyeChartSettingsView: View {
                 HStack(spacing: 18) {
                     Image(systemName: "square.grid.2x2.fill")
                         .font(.title2)
-                        .foregroundStyle(EyeChartTheme.accent)
+                        .foregroundStyle(EyeChartTheme.primary)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("选择桌面图标")
                             .font(.headline.weight(.bold))
@@ -246,7 +263,7 @@ struct EyeChartSettingsView: View {
                         } else {
                             Image(systemName: "paperplane.circle.fill")
                                 .font(.system(size: 52))
-                                .foregroundStyle(EyeChartTheme.accent)
+                                .foregroundStyle(EyeChartTheme.primary)
                         }
 
                         VStack(alignment: .leading, spacing: 6) {
@@ -255,7 +272,7 @@ struct EyeChartSettingsView: View {
                                 .foregroundStyle(EyeChartTheme.textPrimary)
                             Text("Telegram: \(config.telegramHandle)")
                                 .font(.callout.weight(.semibold))
-                                .foregroundStyle(EyeChartTheme.accent)
+                                .foregroundStyle(EyeChartTheme.primaryHover)
                             Text(config.telegramHint)
                                 .font(.caption)
                                 .foregroundStyle(EyeChartTheme.textSecondary)
@@ -294,12 +311,12 @@ struct EyeChartSettingsView: View {
             if let feedbackNotice {
                 Text(feedbackNotice)
                     .font(.caption)
-                    .foregroundStyle(EyeChartTheme.accent)
+                    .foregroundStyle(EyeChartTheme.primaryHover)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(EyeChartTheme.accent.opacity(0.14))
+                            .fill(EyeChartTheme.primary.opacity(0.14))
                     )
             }
         }

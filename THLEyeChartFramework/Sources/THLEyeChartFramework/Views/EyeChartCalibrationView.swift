@@ -2,6 +2,10 @@ import SwiftUI
 
 struct EyeChartCalibrationView: View {
     @ObservedObject var store: EyeChartStore
+    var focusTrigger: Int = 0
+    var onRequestFocusSidebar: () -> Void = {}
+
+    @FocusState private var focusedSize: Double?
 
     private var ruler50MmPoints: CGFloat {
         let mmPerPt = EyeChartCalibrationEngine.millimetersPerPoint(tvSizeInches: store.tvSizeInches)
@@ -17,8 +21,9 @@ struct EyeChartCalibrationView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 26) {
                 headerCard
+                    .padding(.top, 64)
 
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
@@ -28,7 +33,7 @@ struct EyeChartCalibrationView: View {
                         Spacer()
                         Text("当前：\(Int(store.tvSizeInches)) 英寸 (16:9)")
                             .font(.headline)
-                            .foregroundStyle(EyeChartTheme.accent)
+                            .foregroundStyle(EyeChartTheme.primaryHover)
                     }
 
                     LazyVGrid(
@@ -37,6 +42,7 @@ struct EyeChartCalibrationView: View {
                     ) {
                         ForEach(EyeChartCalibrationEngine.commonTVSizesInches, id: \.self) { size in
                             let selected = abs(store.tvSizeInches - size) < 0.1
+                            let isFirstCol = EyeChartCalibrationEngine.commonTVSizesInches.firstIndex(of: size).map { $0 % 5 == 0 } ?? false
                             Button {
                                 store.tvSizeInches = size
                             } label: {
@@ -53,7 +59,13 @@ struct EyeChartCalibrationView: View {
                             }
                             .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 14, isSelected: selected))
                             .focusEffectDisabled()
+                            .focused($focusedSize, equals: size)
                             .accessibilityIdentifier("eyechart.calibration.size.\(Int(size))")
+                            .onMoveCommand { direction in
+                                if direction == .left && isFirstCol {
+                                    onRequestFocusSidebar()
+                                }
+                            }
                         }
                     }
                 }
@@ -66,12 +78,13 @@ struct EyeChartCalibrationView: View {
                         Spacer()
                         Text(String(format: "当前：%.1f 米", store.viewingDistanceMeters))
                             .font(.headline)
-                            .foregroundStyle(EyeChartTheme.accent)
+                            .foregroundStyle(EyeChartTheme.primaryHover)
                     }
 
                     HStack(spacing: 14) {
                         ForEach(EyeChartCalibrationEngine.commonDistancesMeters, id: \.self) { distance in
                             let selected = abs(store.viewingDistanceMeters - distance) < 0.05
+                            let isFirst = EyeChartCalibrationEngine.commonDistancesMeters.first == distance
                             Button {
                                 store.viewingDistanceMeters = distance
                             } label: {
@@ -89,6 +102,11 @@ struct EyeChartCalibrationView: View {
                             .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 14, isSelected: selected))
                             .focusEffectDisabled()
                             .accessibilityIdentifier(String(format: "eyechart.calibration.distance.%.1f", distance))
+                            .onMoveCommand { direction in
+                                if direction == .left && isFirst {
+                                    onRequestFocusSidebar()
+                                }
+                            }
                         }
                     }
                 }
@@ -112,20 +130,23 @@ struct EyeChartCalibrationView: View {
 
                 physicalScalePreviewCard
             }
-            .padding(36)
+            .padding(.horizontal, 44)
+            .padding(.bottom, 36)
         }
-        .background(EyeChartTheme.background)
+        .onChange(of: focusTrigger) { _, _ in
+            focusedSize = EyeChartCalibrationEngine.commonTVSizesInches.first
+        }
     }
 
     private var headerCard: some View {
         HStack(spacing: 20) {
             Image(systemName: "ruler.fill")
-                .font(.system(size: 36))
-                .foregroundStyle(EyeChartTheme.accent)
-                .frame(width: 68, height: 68)
+                .font(.system(size: 32))
+                .foregroundStyle(.white)
+                .frame(width: 64, height: 64)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(EyeChartTheme.accent.opacity(0.16))
+                        .fill(EyeChartTheme.prominentGradient)
                 )
 
             VStack(alignment: .leading, spacing: 6) {
@@ -178,13 +199,13 @@ struct EyeChartCalibrationView: View {
 
                     HStack(spacing: 0) {
                         Rectangle()
-                            .fill(EyeChartTheme.accent)
+                            .fill(EyeChartTheme.primary)
                             .frame(width: 3, height: 22)
                         Rectangle()
-                            .fill(EyeChartTheme.accent)
+                            .fill(EyeChartTheme.primary)
                             .frame(width: min(max(ruler50MmPoints, 20), 620), height: 4)
                         Rectangle()
-                            .fill(EyeChartTheme.accent)
+                            .fill(EyeChartTheme.primary)
                             .frame(width: 3, height: 22)
                     }
 
@@ -211,7 +232,7 @@ struct EyeChartCalibrationView: View {
                             .foregroundStyle(EyeChartTheme.textSecondary)
                         Text(String(format: "%.1f mm (%.1f pt)", mm50, pt50))
                             .font(.callout.weight(.semibold))
-                            .foregroundStyle(EyeChartTheme.accent)
+                            .foregroundStyle(EyeChartTheme.primaryHover)
                     }
                 }
             }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct EyeChartHistoryView: View {
     @ObservedObject var store: EyeChartStore
+    var onRequestFocusSidebar: () -> Void = {}
 
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -30,7 +31,7 @@ struct EyeChartHistoryView: View {
                         } label: {
                             Label("清空记录", systemImage: "trash")
                                 .font(.callout.weight(.semibold))
-                                .foregroundStyle(Color(red: 0.96, green: 0.42, blue: 0.46))
+                                .foregroundStyle(EyeChartTheme.primaryHover)
                                 .padding(.horizontal, 18)
                                 .padding(.vertical, 12)
                         }
@@ -38,6 +39,7 @@ struct EyeChartHistoryView: View {
                         .focusEffectDisabled()
                     }
                 }
+                .padding(.top, 64)
 
                 if store.records.isEmpty {
                     VStack(spacing: 14) {
@@ -47,7 +49,7 @@ struct EyeChartHistoryView: View {
                         Text("暂无视力检测记录")
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
-                        Text("在「视力检测」中完成整表选择或分眼互动测验后，评估档案将自动保存至此。")
+                        Text("在「全屏视力表」中完成选排或分眼互动测验后，评估档案将自动保存至此。")
                             .font(.callout)
                             .foregroundStyle(EyeChartTheme.textSecondary)
                     }
@@ -65,9 +67,12 @@ struct EyeChartHistoryView: View {
                     }
                 }
             }
-            .padding(36)
+            .padding(.horizontal, 44)
+            .padding(.bottom, 36)
         }
-        .background(EyeChartTheme.background)
+        .onExitCommand {
+            onRequestFocusSidebar()
+        }
     }
 
     private func recordRow(_ record: VisionMeasurementRecord) -> some View {
@@ -81,7 +86,7 @@ struct EyeChartHistoryView: View {
                 HStack(spacing: 10) {
                     Text(summary.levelTitle)
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(EyeChartTheme.badgeColor(named: summary.levelBadgeColorName)))
@@ -107,7 +112,7 @@ struct EyeChartHistoryView: View {
                         .foregroundStyle(EyeChartTheme.textSecondary)
                     Text(record.leftEyeFivePoint.map { String(format: "%.1f", $0) } ?? "--")
                         .font(.title2.weight(.bold))
-                        .foregroundStyle(EyeChartTheme.accent)
+                        .foregroundStyle(EyeChartTheme.primaryHover)
                 }
 
                 VStack(alignment: .trailing, spacing: 2) {

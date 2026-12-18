@@ -2,6 +2,8 @@ import SwiftUI
 
 struct EyeChartTestingView: View {
     @ObservedObject var store: EyeChartStore
+    var focusTrigger: Int = 0
+    var onRequestFocusSidebar: () -> Void = {}
 
     private enum ExamModalStage: Identifiable, Equatable {
         case occlusionGuide(EyeSide)
@@ -17,15 +19,18 @@ struct EyeChartTestingView: View {
         }
     }
 
-    @State private var interactionMode: EyeChartInteractionMode = .fullWallChart
+    private enum TestingFocusTarget: Hashable {
+        case startGuided
+    }
+
     @State private var activeEye: EyeSide = .left
     @State private var selectedLeftFivePoint: Double?
     @State private var selectedRightFivePoint: Double?
     @State private var modalStage: ExamModalStage?
     @State private var chartSeed: Int = 1
+    @FocusState private var focusedTarget: TestingFocusTarget?
 
-    // 分眼互动状态机
-    @State private var currentRowIndex: Int = 6 // 4.6 起步
+    @State private var currentRowIndex: Int = 6
     @State private var currentDirection: OptotypeDirection = .right
     @State private var correctInRow: Int = 0
     @State private var wrongInRow: Int = 0
@@ -33,15 +38,25 @@ struct EyeChartTestingView: View {
     @State private var lastSavedSignature: String?
 
     private let rows = EyeChartCalibrationEngine.standardRows
+    private var leftColumnRows: [VisualAcuityRow] { Array(rows.prefix(7)) }   // 4.0 ~ 4.6
+    private var rightColumnRows: [VisualAcuityRow] { Array(rows.suffix(7)) }  // 4.7 ~ 5.3
 
     var body: some View {
-        ZStack {
-            EyeChartTheme.background.ignoresSafeArea()
-            overviewContent
+        VStack(spacing: 12) {
+            compactTopBar
+
+            fullScreenWallChartBoard
+        }
+        .padding(.top, 10)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onChange(of: focusTrigger) { _, _ in
+            focusedTarget = .startGuided
         }
         .fullScreenCover(item: $modalStage) { stage in
             ZStack {
-                EyeChartTheme.background.ignoresSafeArea()
+                EyeChartTheme.backgroundGradient.ignoresSafeArea()
                 switch stage {
                 case .occlusionGuide(let side):
                     occlusionGuideView(for: side)
@@ -54,195 +69,168 @@ struct EyeChartTestingView: View {
         }
     }
 
-    // MARK: - 整表总览模式
-    private var overviewContent: some View {
-        VStack(spacing: 18) {
-            topControlBanner
+    // MARK: - 紧凑全屏顶部工具条（左侧留空给折叠导航指示胶囊）
+    private var compactTopBar: some View {
+        HStack(spacing: 12) {
+            Spacer().frame(width: 200)
 
-            HStack(spacing: 18) {
+            HStack(spacing: 8) {
+                Text("\(Int(store.tvSizeInches))\" · \(String(format: "%.1fm", store.viewingDistanceMeters))")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(EyeChartTheme.textPrimary)
+                    .fixedSize()
+                Text("•")
+                    .foregroundStyle(EyeChartTheme.textMuted)
+                Text(activeEye == .left ? "测左眼（遮右眼）" : "测右眼（遮左眼）")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(EyeChartTheme.primaryHover)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(
+                Capsule()
+                    .fill(EyeChartTheme.surfaceCard)
+                    .overlay(Capsule().stroke(EyeChartTheme.borderSubtle, lineWidth: 1))
+            )
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 10) {
                 Button {
                     startGuidedExam()
                 } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 7) {
                         Image(systemName: "eye.trianglebadge.exclamationmark")
-                            .font(.title3)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("开始分眼引导互动测验")
-                                .font(.headline.weight(.bold))
-                            Text("遮右眼测左眼 → 遮左眼测右眼 → 生成视力报告")
-                                .font(.caption)
-                                .foregroundStyle(EyeChartTheme.textSecondary)
-                        }
+                            .font(.callout.weight(.bold))
+                        Text("分眼引导测验")
+                            .font(.callout.weight(.bold))
+                            .lineLimit(1)
+                            .fixedSize()
                     }
-                    .foregroundStyle(EyeChartTheme.textPrimary)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 14)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
                 }
-                .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 16, isSelected: true))
+                .buttonStyle(EyeChartPrimaryButtonStyle(cornerRadius: 14))
                 .focusEffectDisabled()
+                .focused($focusedTarget, equals: .startGuided)
                 .accessibilityIdentifier("eyechart.test.startGuidedButton")
+                .onMoveCommand { direction in
+                    if direction == .left {
+                        onRequestFocusSidebar()
+                    }
+                }
 
-                eyeSwitchToggleCard
+                ForEach(EyeSide.allCases) { side in
+                    let isActive = activeEye == side
+                    let recorded = side == .left ? selectedLeftFivePoint : selectedRightFivePoint
+                    Button {
+                        activeEye = side
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(side.badgeSymbol)
+                                .font(.caption2.weight(.black))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Circle().fill(isActive ? EyeChartTheme.primary : Color.white.opacity(0.16)))
+                                .foregroundStyle(.white)
+                            Text(recorded.map { "\(side.title) \(String(format: "%.1f", $0))" } ?? side.title)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(EyeChartTheme.textPrimary)
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                    }
+                    .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 12, isSelected: isActive))
+                    .focusEffectDisabled()
+                    .accessibilityIdentifier("eyechart.test.eyeToggle.\(side.rawValue)")
+                }
 
                 if selectedLeftFivePoint != nil || selectedRightFivePoint != nil {
                     Button {
-                        saveCurrentMeasurement(modeTitle: "标准整表自测")
+                        saveCurrentMeasurement(modeTitle: "全屏标准表自测")
                         modalStage = .report
                     } label: {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 6) {
                             Image(systemName: "doc.text.magnifyingglass")
-                            Text("生成分析报告")
-                                .font(.headline.weight(.semibold))
+                            Text("查看报告")
+                                .font(.callout.weight(.bold))
+                                .lineLimit(1)
+                                .fixedSize()
                         }
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 16)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
                     }
-                    .buttonStyle(EyeChartPrimaryButtonStyle(cornerRadius: 16))
+                    .buttonStyle(EyeChartPrimaryButtonStyle(cornerRadius: 12))
                     .focusEffectDisabled()
                     .accessibilityIdentifier("eyechart.test.viewReportButton")
                 }
 
-                Spacer()
-
                 Button {
                     chartSeed += 1
                 } label: {
-                    Label("刷新视标朝向", systemImage: "arrow.triangle.2.circlepath")
-                        .font(.callout.weight(.medium))
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(EyeChartTheme.textPrimary)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 14)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
                 }
-                .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 14))
+                .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 12))
                 .focusEffectDisabled()
                 .accessibilityIdentifier("eyechart.test.shuffleButton")
             }
-
-            if let advisory = EyeChartCalibrationEngine.calibrationAdvisory(
-                tvSizeInches: store.tvSizeInches,
-                viewingDistanceMeters: store.viewingDistanceMeters
-            ) {
-                HStack(spacing: 10) {
-                    Image(systemName: "info.circle.fill")
-                        .foregroundStyle(EyeChartTheme.accentWarm)
-                    Text(advisory)
-                        .font(.caption)
-                        .foregroundStyle(EyeChartTheme.textPrimary)
-                    Spacer()
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(EyeChartTheme.accentWarm.opacity(0.14))
-                )
-            }
-
-            ScrollView {
-                VStack(spacing: 10) {
-                    ForEach(rows) { row in
-                        wallChartRowCard(for: row)
-                    }
-                }
-                .padding(20)
-                .background(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(EyeChartTheme.chartPaper)
-                )
-                .padding(.bottom, 12)
-            }
         }
-        .padding(.horizontal, 36)
-        .padding(.top, 20)
-        .padding(.bottom, 16)
     }
 
-    private var topControlBanner: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("国家标准对数视力表（GB/T 11533）")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(EyeChartTheme.textPrimary)
-                Text(activeEye.occlusionPrompt + "，选择能看清开口方向的最小一排")
-                    .font(.callout)
-                    .foregroundStyle(EyeChartTheme.accent)
-            }
+    // MARK: - 全屏双栏标准对数视力表灯箱
+    private var fullScreenWallChartBoard: some View {
+        ScrollView {
+            HStack(alignment: .top, spacing: 20) {
+                VStack(spacing: 12) {
+                    ForEach(leftColumnRows) { row in
+                        fullScreenChartRow(for: row, isLeftEdge: true)
+                    }
+                }
+                .frame(maxWidth: .infinity)
 
-            Spacer()
+                Rectangle()
+                    .fill(Color.black.opacity(0.09))
+                    .frame(width: 1.5)
+                    .padding(.vertical, 6)
 
-            HStack(spacing: 16) {
-                statPill(title: "屏幕", value: "\(Int(store.tvSizeInches)) 英寸")
-                statPill(title: "视距", value: String(format: "%.1f 米", store.viewingDistanceMeters))
-                statPill(
-                    title: "左眼",
-                    value: selectedLeftFivePoint.map { String(format: "%.1f", $0) } ?? "待测"
-                )
-                statPill(
-                    title: "右眼",
-                    value: selectedRightFivePoint.map { String(format: "%.1f", $0) } ?? "待测"
-                )
+                VStack(spacing: 12) {
+                    ForEach(rightColumnRows) { row in
+                        fullScreenChartRow(for: row, isLeftEdge: false)
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 18)
         }
-        .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(EyeChartTheme.surfaceElevated)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(EyeChartTheme.chartPaper)
+                .shadow(color: Color.black.opacity(0.45), radius: 22, y: 8)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(EyeChartTheme.borderSubtle, lineWidth: 1.2)
         )
     }
 
-    private func statPill(title: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.caption2)
-                .foregroundStyle(EyeChartTheme.textSecondary)
-            Text(value)
-                .font(.callout.weight(.bold))
-                .foregroundStyle(EyeChartTheme.textPrimary)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(EyeChartTheme.surfaceCard)
-        )
-    }
-
-    private var eyeSwitchToggleCard: some View {
-        HStack(spacing: 10) {
-            ForEach(EyeSide.allCases) { side in
-                let isActive = activeEye == side
-                Button {
-                    activeEye = side
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(side.badgeSymbol)
-                            .font(.caption.weight(.black))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Circle().fill(isActive ? EyeChartTheme.accent : Color.white.opacity(0.2)))
-                            .foregroundStyle(isActive ? .black : .white)
-                        Text("记录\(side.title)")
-                            .font(.callout.weight(.semibold))
-                            .foregroundStyle(EyeChartTheme.textPrimary)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                }
-                .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 14, isSelected: isActive))
-                .focusEffectDisabled()
-                .accessibilityIdentifier("eyechart.test.eyeToggle.\(side.rawValue)")
-            }
-        }
-    }
-
-    private func wallChartRowCard(for row: VisualAcuityRow) -> some View {
+    private func fullScreenChartRow(for row: VisualAcuityRow, isLeftEdge: Bool) -> some View {
         let rawPt = EyeChartCalibrationEngine.optotypeSizePoints(
             fivePoint: row.fivePoint,
             tvSizeInches: store.tvSizeInches,
             viewingDistanceMeters: store.viewingDistanceMeters
         )
-        let displayPt = min(max(rawPt, 6.0), 170.0)
-        let optotypeCount = max(1, min(5, Int(560.0 / max(displayPt + 24.0, 28.0))))
+        // 在双栏全屏灯箱中保留精确物理相对比例，同时保证极大排与极小排都稳妥可辨识
+        let displayPt = min(max(rawPt, 6.0), 116.0)
+        let optotypeCount = max(2, min(5, Int(370.0 / max(displayPt + 20.0, 26.0))))
         let isLeftSelected = selectedLeftFivePoint == row.fivePoint
         let isRightSelected = selectedRightFivePoint == row.fivePoint
 
@@ -256,98 +244,96 @@ struct EyeChartTestingView: View {
                 selectedRightFivePoint = row.fivePoint
             }
         } label: {
-            HStack(spacing: 20) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text(row.fivePointLabel)
-                        .font(.title3.weight(.bold))
+                        .font(.system(size: 24, weight: .black, design: .rounded))
                         .foregroundStyle(EyeChartTheme.chartInk)
                     Text("\(row.decimalLabel) · \(row.snellenLabel)")
-                        .font(.caption)
-                        .foregroundStyle(EyeChartTheme.chartInk.opacity(0.65))
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(EyeChartTheme.chartInk.opacity(0.62))
                         .lineLimit(1)
+                        .fixedSize()
                 }
-                .frame(width: 175, alignment: .leading)
+                .frame(width: 150, alignment: .leading)
 
-                Spacer()
+                Spacer(minLength: 6)
 
-                HStack(spacing: max(14, displayPt * 0.65)) {
+                HStack(spacing: max(14, displayPt * 0.55)) {
                     ForEach(0..<optotypeCount, id: \.self) { index in
                         let dir = deterministicDirection(rowIndex: Int(round(row.fivePoint * 10)) + index + chartSeed)
                         EChartOptotypeView(direction: dir, sizePoints: displayPt)
                     }
                 }
-                .frame(minHeight: max(36, displayPt + 12))
+                .frame(minHeight: max(64, displayPt + 18))
 
-                Spacer()
+                Spacer(minLength: 6)
 
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     if isLeftSelected {
-                        eyeBadgeTag("左眼", color: EyeChartTheme.accent)
+                        eyeBadgeTag("L", color: EyeChartTheme.primary, textColor: .white)
                     }
                     if isRightSelected {
-                        eyeBadgeTag("右眼", color: EyeChartTheme.accentWarm)
+                        eyeBadgeTag("R", color: EyeChartTheme.accentWarm, textColor: .black)
                     }
-                    Text(
-                        (activeEye == .left && isLeftSelected) || (activeEye == .right && isRightSelected)
-                        ? "已设为\(activeEye.title)"
-                        : String(format: "物理 %.1fmm · 设为%@", EyeChartCalibrationEngine.optotypeSizeMm(fivePoint: row.fivePoint, viewingDistanceMeters: store.viewingDistanceMeters), activeEye.title)
-                    )
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(EyeChartTheme.chartInk.opacity(0.75))
+                    Text(String(format: "%.1fmm", EyeChartCalibrationEngine.optotypeSizeMm(fivePoint: row.fivePoint, viewingDistanceMeters: store.viewingDistanceMeters)))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(EyeChartTheme.chartInk.opacity(0.50))
                 }
-                .frame(minWidth: 220, alignment: .trailing)
+                .frame(minWidth: 86, alignment: .trailing)
             }
-            .padding(.horizontal, 22)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(
                         (isLeftSelected || isRightSelected)
-                        ? Color(red: 0.86, green: 0.96, blue: 0.95)
-                        : Color.black.opacity(0.03)
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(
-                        (isLeftSelected || isRightSelected)
-                        ? EyeChartTheme.accent
-                        : Color.black.opacity(0.08),
-                        lineWidth: 2
+                        ? EyeChartTheme.primary.opacity(0.10)
+                        : Color.black.opacity(0.035)
                     )
             )
         }
         .buttonStyle(WallRowButtonStyle(isSelected: isLeftSelected || isRightSelected))
         .focusEffectDisabled()
         .accessibilityIdentifier("eyechart.row.\(row.fivePointLabel)")
+        .onMoveCommand { direction in
+            if direction == .left && isLeftEdge {
+                onRequestFocusSidebar()
+            }
+        }
     }
 
-    private func eyeBadgeTag(_ title: String, color: Color) -> some View {
+    private func eyeBadgeTag(_ title: String, color: Color, textColor: Color) -> some View {
         Text(title)
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(.black)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .font(.caption2.weight(.black))
+            .foregroundStyle(textColor)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
             .background(Capsule().fill(color))
     }
 
-    // MARK: - 分眼引导过渡画面
+    // MARK: - 全屏分眼遮眼引导页
     private func occlusionGuideView(for side: EyeSide) -> some View {
         VStack(spacing: 28) {
-            Image(systemName: side == .left ? "eye.fill" : "eye.circle.fill")
-                .font(.system(size: 72))
-                .foregroundStyle(EyeChartTheme.accent)
+            ZStack {
+                Circle()
+                    .fill(EyeChartTheme.primary.opacity(0.16))
+                    .frame(width: 112, height: 112)
+                Image(systemName: side == .left ? "eye.fill" : "eye.circle.fill")
+                    .font(.system(size: 54))
+                    .foregroundStyle(EyeChartTheme.primary)
+            }
 
             Text(side == .left ? "第一步：检测左眼" : "第二步：检测右眼")
-                .font(.largeTitle.weight(.bold))
+                .font(.largeTitle.weight(.black))
                 .foregroundStyle(EyeChartTheme.textPrimary)
 
             Text(side.occlusionPrompt)
-                .font(.title2.weight(.medium))
-                .foregroundStyle(EyeChartTheme.accent)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(EyeChartTheme.primaryHover)
                 .multilineTextAlignment(.center)
 
-            Text("请勿用力按压眼球，保持自然睁眼状态；确认遮挡好另一侧眼睛后按下确定开始。")
+            Text("请轻遮非检测侧眼睛（避免用力按压眼球），保持自然睁眼注视屏幕。")
                 .font(.callout)
                 .foregroundStyle(EyeChartTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -369,10 +355,10 @@ struct EyeChartTestingView: View {
                 Button {
                     modalStage = nil
                 } label: {
-                    Text("返回整表自测")
+                    Text("返回全屏视力表")
                         .font(.headline)
                         .foregroundStyle(EyeChartTheme.textPrimary)
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, 26)
                         .padding(.vertical, 16)
                 }
                 .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 16))
@@ -384,10 +370,14 @@ struct EyeChartTestingView: View {
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(EyeChartTheme.surfaceElevated)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .strokeBorder(EyeChartTheme.borderSubtle, lineWidth: 1.5)
+                )
         )
     }
 
-    // MARK: - 分眼互动辨识画面
+    // MARK: - 全屏分眼互动辨识页
     private func interactivePromptView(for side: EyeSide) -> some View {
         let row = rows[currentRowIndex]
         let rawPt = EyeChartCalibrationEngine.optotypeSizePoints(
@@ -397,23 +387,26 @@ struct EyeChartTestingView: View {
         )
         let displayPt = min(max(rawPt, 8.0), 260.0)
 
-        return VStack(spacing: 26) {
+        return VStack(spacing: 28) {
             HStack {
-                Text("正在检测：\(side.title)（\(side == .left ? "请保持遮挡右眼" : "请保持遮挡左眼")）")
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(EyeChartTheme.accent)
+                HStack(spacing: 10) {
+                    Circle().fill(EyeChartTheme.primary).frame(width: 10, height: 10)
+                    Text("正在检测：\(side.title)（\(side == .left ? "请保持遮挡右眼" : "请保持遮挡左眼")）")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(EyeChartTheme.textPrimary)
+                }
 
                 Spacer()
 
                 Text("当前视标排：\(row.fivePointLabel)（小数 \(row.decimalLabel)）")
-                    .font(.headline)
-                    .foregroundStyle(EyeChartTheme.textPrimary)
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(EyeChartTheme.primaryHover)
 
                 Button {
                     modalStage = nil
                 } label: {
                     Text("退出测验")
-                        .font(.callout)
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(EyeChartTheme.textSecondary)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
@@ -427,13 +420,13 @@ struct EyeChartTestingView: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .fill(EyeChartTheme.chartPaper)
-                    .frame(width: 520, height: 340)
-                    .shadow(color: .black.opacity(0.28), radius: 24, y: 10)
+                    .frame(width: 620, height: 390)
+                    .shadow(color: .black.opacity(0.42), radius: 26, y: 12)
 
                 EChartOptotypeView(direction: currentDirection, sizePoints: displayPt)
             }
 
-            VStack(spacing: 12) {
+            VStack(spacing: 14) {
                 Text("请选择上方 E 字视标的开口方向（同排答对 2 次自动升级）")
                     .font(.callout)
                     .foregroundStyle(EyeChartTheme.textSecondary)
@@ -450,8 +443,8 @@ struct EyeChartTestingView: View {
                                     .font(.headline.weight(.semibold))
                             }
                             .foregroundStyle(EyeChartTheme.textPrimary)
-                            .padding(.horizontal, 22)
-                            .padding(.vertical, 14)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 15)
                         }
                         .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 16))
                         .focusEffectDisabled()
@@ -462,7 +455,7 @@ struct EyeChartTestingView: View {
         }
     }
 
-    // MARK: - 分析报告页面
+    // MARK: - 综合评估报告页
     private var reportSummaryView: some View {
         let summary = EyeChartCalibrationEngine.evaluateReport(
             leftFivePoint: selectedLeftFivePoint,
@@ -474,8 +467,8 @@ struct EyeChartTestingView: View {
                 HStack(spacing: 18) {
                     Text(summary.levelTitle)
                         .font(.title2.weight(.black))
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 20)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 22)
                         .padding(.vertical, 10)
                         .background(
                             Capsule().fill(EyeChartTheme.badgeColor(named: summary.levelBadgeColorName))
@@ -494,8 +487,8 @@ struct EyeChartTestingView: View {
                 }
 
                 HStack(spacing: 20) {
-                    eyeResultCard(title: "左眼（L）视力", value: selectedLeftFivePoint)
-                    eyeResultCard(title: "右眼（R）视力", value: selectedRightFivePoint)
+                    eyeResultCard(title: "左眼（L）视力", value: selectedLeftFivePoint, accent: EyeChartTheme.primary)
+                    eyeResultCard(title: "右眼（R）视力", value: selectedRightFivePoint, accent: EyeChartTheme.accentWarm)
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
@@ -503,8 +496,8 @@ struct EyeChartTestingView: View {
                         .font(.headline)
                         .foregroundStyle(EyeChartTheme.textPrimary)
                     Text(summary.binauralBalanceNote)
-                        .font(.callout)
-                        .foregroundStyle(EyeChartTheme.accent)
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(EyeChartTheme.primaryHover)
                     Text("校准参数：\(Int(store.tvSizeInches)) 英寸电视 · 观看距离 \(String(format: "%.1f", store.viewingDistanceMeters)) 米")
                         .font(.caption)
                         .foregroundStyle(EyeChartTheme.textSecondary)
@@ -523,7 +516,7 @@ struct EyeChartTestingView: View {
                     ForEach(summary.recommendations, id: \.self) { tip in
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "checkmark.seal.fill")
-                                .foregroundStyle(EyeChartTheme.accent)
+                                .foregroundStyle(EyeChartTheme.primary)
                             Text(tip)
                                 .font(.callout)
                                 .foregroundStyle(EyeChartTheme.textSecondary)
@@ -552,7 +545,7 @@ struct EyeChartTestingView: View {
                     Button {
                         modalStage = nil
                     } label: {
-                        Text("返回标准视力表")
+                        Text("返回全屏视力表")
                             .font(.headline)
                             .foregroundStyle(EyeChartTheme.textPrimary)
                             .padding(.horizontal, 26)
@@ -563,11 +556,11 @@ struct EyeChartTestingView: View {
                     .accessibilityIdentifier("eyechart.report.backToChartButton")
                 }
             }
-            .padding(36)
+            .padding(44)
         }
     }
 
-    private func eyeResultCard(title: String, value: Double?) -> some View {
+    private func eyeResultCard(title: String, value: Double?, accent: Color) -> some View {
         let row = value.map { EyeChartCalibrationEngine.row(forFivePoint: $0) }
         return VStack(alignment: .leading, spacing: 8) {
             Text(title)
@@ -581,7 +574,7 @@ struct EyeChartTestingView: View {
                         .foregroundStyle(EyeChartTheme.textPrimary)
                     Text("小数 \(row.decimalLabel) · \(row.snellenLabel)")
                         .font(.callout.weight(.semibold))
-                        .foregroundStyle(EyeChartTheme.accent)
+                        .foregroundStyle(accent)
                 }
             } else {
                 Text("未检测")
@@ -606,7 +599,7 @@ struct EyeChartTestingView: View {
     }
 
     private func beginOptotypeSequence(for side: EyeSide) {
-        currentRowIndex = 6 // 从 4.6 起测
+        currentRowIndex = 6
         correctInRow = 0
         wrongInRow = 0
         highestPassedFivePoint = nil
@@ -643,7 +636,6 @@ struct EyeChartTestingView: View {
                 return
             }
         }
-        // 生成与上次尽量不同的新方向
         let others = OptotypeDirection.allCases.filter { $0 != currentDirection }
         currentDirection = others.randomElement() ?? .right
     }
@@ -697,12 +689,15 @@ private struct WallRowButtonStyle: ButtonStyle {
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(
-                            isFocused ? EyeChartTheme.accent : (isSelected ? EyeChartTheme.accent.opacity(0.75) : .clear),
-                            lineWidth: isFocused ? 4 : 2
+                            isFocused
+                            ? EyeChartTheme.focusedBorderColor
+                            : (isSelected ? EyeChartTheme.primary.opacity(0.65) : Color.black.opacity(0.06)),
+                            lineWidth: isFocused ? 4 : (isSelected ? 2 : 1)
                         )
                 )
-                .scaleEffect(configuration.isPressed ? 0.99 : (isFocused ? 1.015 : 1.0))
-                .animation(.easeOut(duration: 0.14), value: isFocused)
+                .scaleEffect(configuration.isPressed ? 0.99 : (isFocused ? 1.018 : 1.0))
+                .shadow(color: isFocused ? EyeChartTheme.focusedShadowColor : .clear, radius: 10, y: 4)
+                .animation(.spring(response: 0.22, dampingFraction: 0.8), value: isFocused)
         }
     }
 }

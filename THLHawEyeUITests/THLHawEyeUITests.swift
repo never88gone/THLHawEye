@@ -13,30 +13,30 @@ final class THLHawEyeUITests: XCTestCase {
         )
     }
 
-    func test01_EyeChartBrowseGuidedExamAndContactFeedback() throws {
+    func test01_FullScreenEyeChartThemeAndNavigation() throws {
         app.launch()
 
         let guidedBtn = app.buttons["eyechart.test.startGuidedButton"]
-        XCTAssertTrue(guidedBtn.waitForExistence(timeout: 15), "启动后应显示标准视力表首页及分眼引导测验入口")
-        saveScreenshot(name: "eyechart_01_home")
+        XCTAssertTrue(guidedBtn.waitForExistence(timeout: 15), "启动后应显示全屏视力表主页及分眼引导测验入口")
+        saveScreenshot(name: "eyechart_v2_01_fullscreen_home")
 
         // 1. 进入分眼引导测验 -> 遮右眼引导页
-        moveFocus(to: guidedBtn, directions: [.down, .left, .up])
-        XCTAssertTrue(guidedBtn.hasFocus, "焦点应落在开始分眼引导互动测验按钮上")
+        moveFocus(to: guidedBtn, directions: [.up, .left, .down])
+        XCTAssertTrue(guidedBtn.hasFocus, "焦点应落在分眼引导测验按钮上")
         remote.press(.select)
 
         let confirmLeftBtn = app.buttons["eyechart.guided.confirmOcclusion.left"]
         XCTAssertTrue(confirmLeftBtn.waitForExistence(timeout: 8), "应显示左眼测验遮眼引导")
-        saveScreenshot(name: "eyechart_02_occlusion_guide")
+        saveScreenshot(name: "eyechart_v2_02_occlusion_guide")
 
         // 2. 确认遮挡进入单视标互动页面
         moveFocus(to: confirmLeftBtn, directions: [.left, .down, .up])
         remote.press(.select)
         let answerRightBtn = app.buttons["eyechart.guided.answer.right"]
         XCTAssertTrue(answerRightBtn.waitForExistence(timeout: 8), "应显示互动辨识方向面板")
-        saveScreenshot(name: "eyechart_03_interactive_prompt")
+        saveScreenshot(name: "eyechart_v2_03_interactive_prompt")
 
-        // 退出互动测验返回首页
+        // 退出互动测验返回全屏视力表
         remote.press(.menu)
         if !guidedBtn.waitForExistence(timeout: 4) {
             let exitBtn = app.buttons["eyechart.guided.exitButton"]
@@ -47,79 +47,79 @@ final class THLHawEyeUITests: XCTestCase {
         }
         XCTAssertTrue(guidedBtn.waitForExistence(timeout: 8))
 
-        // 3. 测试整表选排与分析报告：选定 4.1（左眼）和 4.2（右眼）生成报告
+        // 3. 选定 4.1（左眼）和 4.2（右眼）并查看综合评估报告
         let row41 = app.buttons["eyechart.row.4.1"]
-        moveFocus(to: row41, directions: [.down])
+        moveFocus(to: row41, directions: [.down, .left])
         remote.press(.select)
         let row42 = app.buttons["eyechart.row.4.2"]
         moveFocus(to: row42, directions: [.down])
         remote.press(.select)
 
         let reportBtn = app.buttons["eyechart.test.viewReportButton"]
-        XCTAssertTrue(reportBtn.waitForExistence(timeout: 6), "选完双眼排数后应出现生成分析报告按钮")
-        // 从 row42 向上回到按钮控制栏，再向右移动到生成报告按钮
+        XCTAssertTrue(reportBtn.waitForExistence(timeout: 6), "选完双眼排数后应出现查看报告按钮")
         for _ in 0..<6 {
-            if reportBtn.hasFocus || app.buttons["eyechart.test.eyeToggle.left"].hasFocus || app.buttons["eyechart.test.eyeToggle.right"].hasFocus || app.buttons["eyechart.test.startGuidedButton"].hasFocus {
+            if reportBtn.hasFocus || guidedBtn.hasFocus || app.buttons["eyechart.test.eyeToggle.left"].hasFocus {
                 break
             }
             remote.press(.up)
-            usleep(280_000)
+            usleep(260_000)
         }
-        moveFocus(to: reportBtn, directions: [.right, .left], maxPerDir: 5)
-        XCTAssertTrue(reportBtn.hasFocus, "焦点应落在生成分析报告按钮上")
+        moveFocus(to: reportBtn, directions: [.right, .left], maxPerDir: 6)
+        XCTAssertTrue(reportBtn.hasFocus, "焦点应落在查看报告按钮上")
         remote.press(.select)
+
         let reportTitle = app.staticTexts["视力检测综合评估报告"]
         XCTAssertTrue(reportTitle.waitForExistence(timeout: 6), "应展示视力检测综合评估报告")
-        saveScreenshot(name: "eyechart_04_report")
+        saveScreenshot(name: "eyechart_v2_04_report")
 
-        // 返回首页再切 Tab
+        // 返回全屏视力表
         remote.press(.menu)
-        if !guidedBtn.waitForExistence(timeout: 4) {
-            let backToChartBtn = app.buttons["eyechart.report.backToChartButton"]
-            moveFocus(to: backToChartBtn, directions: [.down, .right])
-            remote.press(.select)
-        }
         XCTAssertTrue(guidedBtn.waitForExistence(timeout: 8))
 
-        // 4. 切到「尺寸与距离」Tab 截图
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
-        for _ in 0..<4 {
-            remote.press(.up)
-            usleep(250_000)
-        }
-        remote.press(.right)
-        sleep(1)
+        // 4. 按左 / Menu 唤出侧栏切到「尺寸与距离」并截图
+        openSidebarAndSelect(identifier: "nav.calibration", captureSidebarName: "eyechart_v2_05_sidebar")
         let size75Btn = app.buttons["eyechart.calibration.size.75"]
         XCTAssertTrue(size75Btn.waitForExistence(timeout: 6), "应切换到尺寸与距离页面")
-        saveScreenshot(name: "eyechart_05_calibration")
+        saveScreenshot(name: "eyechart_v2_06_calibration")
 
-        // 5. 切到「设置」-> 联系反馈卡片截图
-        remote.press(.right)
-        usleep(350_000)
-        remote.press(.right)
-        sleep(1)
-
+        // 5. 唤出侧栏切到「设置」-> 联系反馈卡片截图
+        openSidebarAndSelect(identifier: "nav.settings")
         let contactSection = app.buttons["eyechart.settings.section.contact"]
         XCTAssertTrue(contactSection.waitForExistence(timeout: 8), "应显示设置侧栏联系反馈按钮")
-        remote.press(.down)
-        usleep(350_000)
-        moveFocus(to: contactSection, directions: [.left, .down, .up], maxPerDir: 4)
-        XCTAssertTrue(contactSection.hasFocus, "焦点应落在设置侧栏联系反馈按钮上")
+        moveFocus(to: contactSection, directions: [.down, .left], maxPerDir: 4)
+        XCTAssertTrue(contactSection.hasFocus, "焦点应落在联系反馈按钮上")
         remote.press(.select)
 
         let telegramCard = app.buttons["eyechart.settings.telegramCard"]
         XCTAssertTrue(telegramCard.waitForExistence(timeout: 6), "应展示官方 Telegram 反馈卡片")
-        saveScreenshot(name: "eyechart_06_settings_contact")
+        saveScreenshot(name: "eyechart_v2_07_settings_contact")
     }
 
-    private func moveFocus(to target: XCUIElement, directions: [XCUIRemote.Button], maxPerDir: Int = 5) {
+    private func openSidebarAndSelect(identifier: String, captureSidebarName: String? = nil) {
+        let targetNav = app.buttons[identifier]
+        let testingNav = app.buttons["nav.testing"]
+        // 在 detailOnly 收起模式下，Sidebar 元素可能存在于层级树但不可命中或未展开，直接按 Menu 唤出侧栏
+        if !testingNav.isHittable || testingNav.frame.minX < 0 {
+            remote.press(.menu)
+            sleep(1)
+        }
+        XCTAssertTrue(targetNav.waitForExistence(timeout: 6), "应展开左侧边栏显示 \(identifier)")
+        if let captureSidebarName {
+            saveScreenshot(name: captureSidebarName)
+        }
+        moveFocus(to: targetNav, directions: [.down, .up], maxPerDir: 6)
+        XCTAssertTrue(targetNav.hasFocus, "应聚焦左侧导航项 \(identifier)")
+        remote.press(.right)
+        usleep(450_000)
+    }
+
+    private func moveFocus(to target: XCUIElement, directions: [XCUIRemote.Button], maxPerDir: Int = 6) {
         if target.hasFocus { return }
         for dir in directions {
             for _ in 0..<maxPerDir {
                 if target.hasFocus { return }
                 remote.press(dir)
-                usleep(280_000)
+                usleep(260_000)
             }
         }
     }
