@@ -1,0 +1,18 @@
+# Xcode & macOS
+.DS_Store
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+
+# CocoaPods
+Pods/
+*.xcworkspace/xcuserdata/
+
+# Signing & Secrets
+*.mobileprovision
+*.p12
+*.cer
+*.key
+.local_switch/
+THLHawEye/ExportOptions_private.plist

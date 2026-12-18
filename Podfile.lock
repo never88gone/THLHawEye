@@ -1,0 +1,28 @@
+PODS:
+  - THLEyeChartFramework (0.0.1):
+    - THLTVTopShelf
+  - THLTVTopShelf (2.0.7)
+
+DEPENDENCIES:
+  - THLEyeChartFramework (from `.`)
+  - THLTVTopShelf (from `https://github.com/never88gone/THLTVTopShelf.git`, tag `2.0.7`)
+
+EXTERNAL SOURCES:
+  THLEyeChartFramework:
+    :path: "."
+  THLTVTopShelf:
+    :git: https://github.com/never88gone/THLTVTopShelf.git
+    :tag: 2.0.7
+
+CHECKOUT OPTIONS:
+  THLTVTopShelf:
+    :git: https://github.com/never88gone/THLTVTopShelf.git
+    :tag: 2.0.7
+
+SPEC CHECKSUMS:
+  THLEyeChartFramework: 5f1383b94ac56674f3970c274eb4aba007c3a80d
+  THLTVTopShelf: e0a6090064942d2abdcb4c16bbbc99f5af8fafd8
+
+PODFILE CHECKSUM: 88dfc683797ec07b260aa0d9b9743d35270b1526
+
+COCOAPODS: 1.17.0

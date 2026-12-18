@@ -1,0 +1,118 @@
+name: Build & Publish Apple tvOS
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      upload_testflight:
+        description: "是否上传至 TestFlight"
+        type: boolean
+        default: true
+
+jobs:
+  build-tvos:
+    name: Apple tvOS 构建与打包 (THLHawEye)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 生成 Xcode 工程并应用可选构建叠加层
+        env:
+          THLHAWEYE_OVERLAY_B64: ${{ secrets.THLHAWEYE_OVERLAY_B64 }}
+        run: |
+          xcodegen generate
+          python3 .github/ci/apply_overlay.py
+          pod install
+
+      - name: 配置 tvOS 发布签名环境
+        id: signing
+        env:
+          CERT_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 || vars.APPLE_CERTIFICATE_P12_BASE64 }}
+          CERT_PWD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD || vars.APPLE_CERTIFICATE_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.TVOS_APPSTORE_PROVISION_PROFILE_BASE64 || vars.TVOS_APPSTORE_PROVISION_PROFILE_BASE64 }}
+          TOPSHELF_PROFILE_BASE64: ${{ secrets.TVOS_APPSTORE_TOPSHELF_PROVISION_PROFILE_BASE64 || vars.TVOS_APPSTORE_TOPSHELF_PROVISION_PROFILE_BASE64 }}
+        run: |
+          if [ -n "$CERT_BASE64" ] && [ -n "$CERT_PWD" ] && [ -n "$PROFILE_BASE64" ]; then
+            echo "has_signing=true" >> "$GITHUB_OUTPUT"
+            security create-keychain -p "ci_temporal_pwd" build.keychain
+            security default-keychain -s build.keychain
+            security unlock-keychain -p "ci_temporal_pwd" build.keychain
+            security set-keychain-settings -lut 21600 build.keychain
+
+            echo "$CERT_BASE64" | base64 --decode > cert.p12
+            security import cert.p12 -k build.keychain -P "$CERT_PWD" -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "ci_temporal_pwd" build.keychain
+            rm -f cert.p12
+
+            mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles
+            echo "$PROFILE_BASE64" | base64 --decode > /tmp/appstore_profile.mobileprovision
+            UUID=$(security cms -D -i /tmp/appstore_profile.mobileprovision 2>/dev/null | grep -A1 '<key>UUID</key>' | grep '<string>' | sed -E 's/.*<string>(.*)<\/string>.*/\1/' || true)
+            if [ -n "$UUID" ]; then
+              cp /tmp/appstore_profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/${UUID}.mobileprovision
+              cp /tmp/appstore_profile.mobileprovision ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/${UUID}.mobileprovision
+            fi
+            cp /tmp/appstore_profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/thlredhaw_tvOS_dis.mobileprovision
+            rm -f /tmp/appstore_profile.mobileprovision
+
+            if [ -n "$TOPSHELF_PROFILE_BASE64" ]; then
+              echo "$TOPSHELF_PROFILE_BASE64" | base64 --decode > /tmp/appstore_ts_profile.mobileprovision
+              TS_UUID=$(security cms -D -i /tmp/appstore_ts_profile.mobileprovision 2>/dev/null | grep -A1 '<key>UUID</key>' | grep '<string>' | sed -E 's/.*<string>(.*)<\/string>.*/\1/' || true)
+              if [ -n "$TS_UUID" ]; then
+                cp /tmp/appstore_ts_profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/${TS_UUID}.mobileprovision
+                cp /tmp/appstore_ts_profile.mobileprovision ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/${TS_UUID}.mobileprovision
+              fi
+              cp /tmp/appstore_ts_profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/thlredhaw_topshelf_tvOS_dis.mobileprovision
+              rm -f /tmp/appstore_ts_profile.mobileprovision
+            fi
+          else
+            echo "has_signing=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 归档并导出 tvOS 安装包
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          SOURCE_SIGNING_CONFIG: ${{ secrets.SOURCE_SIGNING_CONFIG }}
+        run: |
+          TZ="Asia/Shanghai" BUILD_TIMESTAMP=$(date +%Y%m%d%H%M%S)
+          export BUILD_NUMBER="$BUILD_TIMESTAMP"
+          if [ "${{ steps.signing.outputs.has_signing }}" = "true" ]; then
+            python3 .github/ci/build_tvos.py --package --export-options ExportOptions_thlredhaw.plist
+          else
+            python3 .github/ci/build_tvos.py --package
+          fi
+
+      - name: 上传至 TestFlight
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.upload_testflight == true) && steps.signing.outputs.has_signing == 'true'
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID || vars.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID || vars.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY_B64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || vars.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          IPA_PATH=$(find build/export -name "*.ipa" | head -n 1)
+          if [ -z "$IPA_PATH" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ] || [ -z "$PRIVATE_KEY_B64" ]; then
+            echo "::warning::缺少 IPA 或 App Store Connect API 凭证，跳过上传。"
+            exit 0
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$PRIVATE_KEY_B64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
+          xcrun altool --upload-app --type appletvos --file "$IPA_PATH" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+          rm -rf ~/.appstoreconnect
+
+      - name: 上传未签名或已签名构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: THLHawEye-tvOS
+          path: |
+            build/export/*.ipa
+            build/THLHawEye.xcarchive
+          if-no-files-found: ignore

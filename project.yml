@@ -1,0 +1,165 @@
+name: THLHawEye
+options:
+  bundleIdPrefix: com.never88gone
+  deploymentTarget:
+    tvOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "3"
+    TVOS_DEPLOYMENT_TARGET: "17.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "202612180001"
+    EXCLUDED_ARCHS[sdk=appletvsimulator*]: x86_64
+
+targets:
+  THLHawEye:
+    type: application
+    platform: tvOS
+    sources:
+      - path: THLHawEye/App
+        excludes:
+          - Info.plist
+          - THLHawEye.entitlements
+      - path: THLHawEye/Assets.xcassets
+    entitlements:
+      path: THLHawEye/App/THLHawEye.entitlements
+    settings:
+      base:
+        INFOPLIST_FILE: THLHawEye/App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.never88gone.thlredhaw
+        PRODUCT_NAME: THLHawEye
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+        CODE_SIGN_STYLE: Manual
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+      configs:
+        Debug:
+          ENABLE_TESTABILITY: YES
+          DEVELOPMENT_TEAM: ""
+          DEVELOPMENT_TEAM[sdk=appletvos*]: "876385K952"
+          CODE_SIGN_IDENTITY[sdk=appletvos*]: "iPhone Developer"
+          PROVISIONING_PROFILE_SPECIFIER: ""
+          PROVISIONING_PROFILE_SPECIFIER[sdk=appletvos*]: thlredhaw_tvOS_dev
+        Release:
+          DEVELOPMENT_TEAM: "876385K952"
+          DEVELOPMENT_TEAM[sdk=appletvos*]: "876385K952"
+          CODE_SIGN_IDENTITY: "Apple Distribution"
+          CODE_SIGN_IDENTITY[sdk=appletvos*]: "iPhone Distribution"
+          PROVISIONING_PROFILE_SPECIFIER: thlredhaw_tvOS_dis
+          PROVISIONING_PROFILE_SPECIFIER[sdk=appletvos*]: thlredhaw_tvOS_dis
+    dependencies:
+      - target: THLHawEyeTopShelf
+        embed: true
+    preBuildScripts:
+      - name: Update Build Number
+        script: |
+          export TZ="Asia/Shanghai"
+          buildNumber=${BUILD_NUMBER:-$(TZ="Asia/Shanghai" date +%Y%m%d%H%M%S)}
+          if [ "$CONFIGURATION" == "Release" ] || [ -n "$BUILD_NUMBER" ] || [ "$FORCE_BUMP_BUILD" == "1" ]; then
+            target_plist="${SRCROOT}/${INFOPLIST_FILE}"
+            [ -f "$target_plist" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $buildNumber" "$target_plist" || true
+            [ -n "$TARGET_BUILD_DIR" ] && [ -n "$INFOPLIST_PATH" ] && [ -f "$TARGET_BUILD_DIR/$INFOPLIST_PATH" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $buildNumber" "$TARGET_BUILD_DIR/$INFOPLIST_PATH" || true
+          fi
+    postBuildScripts:
+      - name: Normalize tvOS Alternate Icons
+        script: |
+          set -e
+          BUILT_PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          [ -f "$BUILT_PLIST" ] || exit 0
+          python3 - "$BUILT_PLIST" <<'PY'
+          import plistlib, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          data = plistlib.loads(p.read_bytes())
+          icons = data.get("CFBundleIcons")
+          if isinstance(icons, dict) and isinstance(icons.get("CFBundleAlternateIcons"), dict):
+              icons["CFBundleAlternateIcons"] = sorted(icons["CFBundleAlternateIcons"].keys())
+              p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))
+          PY
+
+  THLHawEyeTopShelf:
+    type: app-extension
+    platform: tvOS
+    sources:
+      - path: THLHawEyeTopShelf
+        excludes:
+          - Info.plist
+          - THLHawEyeTopShelf.entitlements
+    entitlements:
+      path: THLHawEyeTopShelf/THLHawEyeTopShelf.entitlements
+    dependencies:
+      - sdk: Foundation.framework
+      - sdk: TVServices.framework
+    settings:
+      base:
+        INFOPLIST_FILE: THLHawEyeTopShelf/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.never88gone.thlredhaw.topshelf
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Manual
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+          - "@executable_path/../../Frameworks"
+      configs:
+        Debug:
+          DEVELOPMENT_TEAM: ""
+          DEVELOPMENT_TEAM[sdk=appletvos*]: "876385K952"
+          CODE_SIGN_IDENTITY[sdk=appletvos*]: "iPhone Developer"
+          PROVISIONING_PROFILE_SPECIFIER: ""
+          PROVISIONING_PROFILE_SPECIFIER[sdk=appletvos*]: thlredhaw_topshelf_tvOS_dev
+        Release:
+          DEVELOPMENT_TEAM: "876385K952"
+          DEVELOPMENT_TEAM[sdk=appletvos*]: "876385K952"
+          CODE_SIGN_IDENTITY: "Apple Distribution"
+          CODE_SIGN_IDENTITY[sdk=appletvos*]: "iPhone Distribution"
+          PROVISIONING_PROFILE_SPECIFIER: thlredhaw_topshelf_tvOS_dis
+          PROVISIONING_PROFILE_SPECIFIER[sdk=appletvos*]: thlredhaw_topshelf_tvOS_dis
+
+  THLEyeChartTests:
+    type: bundle.unit-test
+    platform: tvOS
+    sources:
+      - path: THLEyeChartTests
+    dependencies:
+      - target: THLHawEye
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.never88gone.thlredhaw.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/THLHawEye.app/THLHawEye"
+        CODE_SIGNING_ALLOWED: NO
+
+  THLHawEyeUITests:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources:
+      - path: THLHawEyeUITests
+    dependencies:
+      - target: THLHawEye
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.never88gone.thlredhaw.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: THLHawEye
+        CODE_SIGNING_ALLOWED: NO
+
+schemes:
+  THLHawEye:
+    build:
+      targets:
+        THLHawEye: all
+        THLHawEyeTopShelf: all
+    test:
+      targets:
+        - THLEyeChartTests
+        - THLHawEyeUITests
