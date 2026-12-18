@@ -7,11 +7,19 @@ struct EyeChartSettingsView: View {
     var onRequestFocusSidebar: () -> Void = {}
 
     private enum SettingsSection: String, CaseIterable, Identifiable {
-        case desktop = "桌面图标与 Top Shelf"
-        case contact = "联系反馈"
-        case about = "关于与说明"
+        case desktop
+        case contact
+        case about
 
         var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .desktop: return EyeChartL10n.tr("settings.section.desktop")
+            case .contact: return EyeChartL10n.tr("settings.section.contact")
+            case .about: return EyeChartL10n.tr("settings.section.about")
+            }
+        }
 
         var iconName: String {
             switch self {
@@ -41,15 +49,15 @@ struct EyeChartSettingsView: View {
         var options: [THLTVAppIconOption] = [
             THLTVAppIconOption(
                 id: "icon.host_default",
-                title: "默认主图标",
-                subtitle: "应用默认立体视觉图标",
+                title: EyeChartL10n.tr("settings.desktop.icon.default_name"),
+                subtitle: EyeChartL10n.tr("settings.desktop.icon.default_subtitle"),
                 alternateIconName: nil,
                 previewImageName: "IconPreviewDefault"
             ),
             THLTVAppIconOption(
                 id: "icon.neon_glass",
-                title: "流光幻彩玻璃",
-                subtitle: "紫蓝渐变立体流光质感",
+                title: EyeChartL10n.tr("settings.desktop.icon.neon_title"),
+                subtitle: EyeChartL10n.tr("settings.desktop.icon.neon_subtitle"),
                 alternateIconName: "AppIconAltNeonGlass",
                 previewImageName: "IconPreviewNeonGlass",
                 bundledPreviewImageName: "icon_preview_primary.jpg"
@@ -101,10 +109,10 @@ struct EyeChartSettingsView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 28) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("应用设置")
+                Text(EyeChartL10n.tr("settings.title"))
                     .font(.title2.weight(.bold))
                     .foregroundStyle(EyeChartTheme.textPrimary)
-                    .padding(.top, 52)
+                    .padding(.top, 56)
                     .padding(.bottom, 8)
 
                 ForEach(SettingsSection.allCases) { section in
@@ -117,7 +125,7 @@ struct EyeChartSettingsView: View {
                                 .font(.headline)
                                 .foregroundStyle(isSelected ? EyeChartTheme.primary : EyeChartTheme.textSecondary)
                                 .frame(width: 24)
-                            Text(section.rawValue)
+                            Text(section.title)
                                 .font(.headline)
                                 .foregroundStyle(EyeChartTheme.textPrimary)
                             Spacer()
@@ -128,7 +136,7 @@ struct EyeChartSettingsView: View {
                     .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 16, isSelected: isSelected))
                     .focusEffectDisabled()
                     .focused($focusedSection, equals: section)
-                    .accessibilityIdentifier("eyechart.settings.section.\(sectionId(section))")
+                    .accessibilityIdentifier("eyechart.settings.section.\(section.rawValue)")
                     .onMoveCommand { direction in
                         if direction == .left {
                             onRequestFocusSidebar()
@@ -151,7 +159,7 @@ struct EyeChartSettingsView: View {
                         aboutPanel
                     }
                 }
-                .padding(.top, 24)
+                .padding(.top, 56)
                 .padding(.bottom, 32)
             }
         }
@@ -170,20 +178,12 @@ struct EyeChartSettingsView: View {
         }
     }
 
-    private func sectionId(_ section: SettingsSection) -> String {
-        switch section {
-        case .desktop: return "desktop"
-        case .contact: return "contact"
-        case .about: return "about"
-        }
-    }
-
     private var desktopPanel: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("桌面图标与 Top Shelf 外观")
+            Text(EyeChartL10n.tr("settings.desktop.title"))
                 .font(.title2.weight(.bold))
                 .foregroundStyle(EyeChartTheme.textPrimary)
-            Text("支持实时更换 Apple TV 桌面应用图标与主屏幕顶部 Top Shelf 展示封面，配置通过本机安全通道同步到桌面扩展。")
+            Text(EyeChartL10n.tr("settings.desktop.subtitle"))
                 .font(.callout)
                 .foregroundStyle(EyeChartTheme.textSecondary)
 
@@ -195,10 +195,10 @@ struct EyeChartSettingsView: View {
                         .font(.title2)
                         .foregroundStyle(EyeChartTheme.primary)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("选择桌面图标")
+                        Text(EyeChartL10n.tr("settings.desktop.icon.title"))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
-                        Text("当前图标：\(currentIconName ?? "默认主图标")")
+                        Text(EyeChartL10n.format("settings.desktop.icon.current", currentIconName ?? EyeChartL10n.tr("settings.desktop.icon.default_name")))
                             .font(.caption)
                             .foregroundStyle(EyeChartTheme.textSecondary)
                     }
@@ -220,10 +220,10 @@ struct EyeChartSettingsView: View {
                         .font(.title2)
                         .foregroundStyle(EyeChartTheme.accentWarm)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("选择 Top Shelf 展示图")
+                        Text(EyeChartL10n.tr("settings.desktop.topshelf.title"))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
-                        Text("自定义 Apple TV 主屏幕顶部推荐栏卡片样式与封面")
+                        Text(EyeChartL10n.tr("settings.desktop.topshelf.subtitle"))
                             .font(.caption)
                             .foregroundStyle(EyeChartTheme.textSecondary)
                     }
@@ -241,16 +241,16 @@ struct EyeChartSettingsView: View {
 
     private var contactPanel: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("联系与支持反馈")
+            Text(EyeChartL10n.tr("settings.contact.title"))
                 .font(.title2.weight(.bold))
                 .foregroundStyle(EyeChartTheme.textPrimary)
-            Text("如果您在使用过程中遇到电视尺寸校准疑问或功能建议，欢迎通过下方官方 Telegram 渠道联系我们。")
+            Text(EyeChartL10n.tr("settings.contact.subtitle"))
                 .font(.callout)
                 .foregroundStyle(EyeChartTheme.textSecondary)
 
             HStack(alignment: .top, spacing: 22) {
                 Button {
-                    feedbackNotice = "请使用手机扫描右侧二维码或在 Telegram 搜索 \(config.telegramHandle)"
+                    feedbackNotice = EyeChartL10n.format("settings.contact.notice", config.telegramHandle)
                     config.onFeedbackCardTriggered?()
                 } label: {
                     HStack(spacing: 18) {
@@ -297,7 +297,7 @@ struct EyeChartSettingsView: View {
                             .background(Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
-                    Text("手机扫码加入交流反馈")
+                    Text(EyeChartL10n.tr("settings.contact.qr_caption"))
                         .font(.caption)
                         .foregroundStyle(EyeChartTheme.textSecondary)
                 }
@@ -324,14 +324,14 @@ struct EyeChartSettingsView: View {
 
     private var aboutPanel: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("关于 \(config.appDisplayName)")
+            Text(EyeChartL10n.format("settings.about.title", config.appDisplayName))
                 .font(.title2.weight(.bold))
                 .foregroundStyle(EyeChartTheme.textPrimary)
 
             VStack(alignment: .leading, spacing: 12) {
-                infoRow(title: "应用版本", value: config.versionLabel)
-                infoRow(title: "视力表标准", value: "GB/T 11533-2011 对数视力表（5 分记录）")
-                infoRow(title: "检测框架", value: "THLEyeChartFramework 0.0.1")
+                infoRow(title: EyeChartL10n.tr("settings.about.version"), value: config.versionLabel)
+                infoRow(title: EyeChartL10n.tr("settings.about.standard"), value: EyeChartL10n.tr("settings.about.standard_value"))
+                infoRow(title: EyeChartL10n.tr("settings.about.framework"), value: "THLEyeChartFramework 0.0.1")
             }
             .padding(22)
             .background(
@@ -340,10 +340,10 @@ struct EyeChartSettingsView: View {
             )
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("健康与使用说明")
+                Text(EyeChartL10n.tr("settings.about.disclaimer_title"))
                     .font(.headline)
                     .foregroundStyle(EyeChartTheme.textPrimary)
-                Text("本应用通过物理屏幕尺寸与人眼视距换算标准 E 字视标尺寸，旨在帮助家庭成员在电视大屏上进行便捷的日常视力自查与变化记录。检测结果受环境照度、屏幕实际缩放比例及坐姿波动影响，仅供健康筛查参考，不能替代专业眼科医疗机构诊断。")
+                Text(EyeChartL10n.tr("settings.about.disclaimer_body"))
                     .font(.callout)
                     .foregroundStyle(EyeChartTheme.textSecondary)
             }

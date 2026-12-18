@@ -11,10 +11,10 @@ public struct EyeChartRootView: View {
 
         var title: String {
             switch self {
-            case .testing: return "全屏视力表"
-            case .calibration: return "尺寸与距离"
-            case .history: return "视力档案"
-            case .settings: return "设置"
+            case .testing: return EyeChartL10n.tr("tab.testing")
+            case .calibration: return EyeChartL10n.tr("tab.calibration")
+            case .history: return EyeChartL10n.tr("tab.history")
+            case .settings: return EyeChartL10n.tr("tab.settings")
             }
         }
 
@@ -31,74 +31,101 @@ public struct EyeChartRootView: View {
     @ObservedObject private var store = EyeChartStore.shared
     @State private var selectedTab: MainTab = .testing
     @FocusState private var focusedNavTab: MainTab?
-    @State private var columnVisibility: NavigationSplitViewVisibility = .detailOnly
+    @State private var isSidebarExpanded: Bool = false
     @State private var contentFocusTrigger: Int = 0
 
     public init() {}
 
     public var body: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility) {
-            sidebarView
-                .background(EyeChartTheme.sidebarBackground.ignoresSafeArea())
-                .navigationSplitViewColumnWidth(min: 280, ideal: 310, max: 350)
-        } detail: {
-            ZStack {
-                Group {
-                    switch selectedTab {
-                    case .testing:
-                        EyeChartTestingView(
-                            store: store,
-                            focusTrigger: contentFocusTrigger,
-                            onRequestFocusSidebar: { openSidebar() }
-                        )
-                    case .calibration:
-                        EyeChartCalibrationView(
-                            store: store,
-                            focusTrigger: contentFocusTrigger,
-                            onRequestFocusSidebar: { openSidebar() }
-                        )
-                    case .history:
-                        EyeChartHistoryView(
-                            store: store,
-                            onRequestFocusSidebar: { openSidebar() }
-                        )
-                    case .settings:
-                        EyeChartSettingsView(
-                            focusTrigger: contentFocusTrigger,
-                            onRequestFocusSidebar: { openSidebar() }
-                        )
-                    }
+        ZStack(alignment: .leading) {
+            // 主内容区铺满 100% 全屏
+            Group {
+                switch selectedTab {
+                case .testing:
+                    EyeChartTestingView(
+                        store: store,
+                        focusTrigger: contentFocusTrigger,
+                        onRequestFocusSidebar: { openSidebar() }
+                    )
+                case .calibration:
+                    EyeChartCalibrationView(
+                        store: store,
+                        focusTrigger: contentFocusTrigger,
+                        onRequestFocusSidebar: { openSidebar() }
+                    )
+                case .history:
+                    EyeChartHistoryView(
+                        store: store,
+                        onRequestFocusSidebar: { openSidebar() }
+                    )
+                case .settings:
+                    EyeChartSettingsView(
+                        focusTrigger: contentFocusTrigger,
+                        onRequestFocusSidebar: { openSidebar() }
+                    )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(EyeChartTheme.backgroundGradient.ignoresSafeArea())
-            .overlay(alignment: .topLeading) {
-                if columnVisibility == .detailOnly {
-                    collapsedNavIndicator
-                        .padding(.top, 18)
-                        .padding(.leading, 32)
-                        .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .topLeading)))
-                        .animation(.easeInOut(duration: 0.2), value: selectedTab)
+            .background {
+                if selectedTab == .testing {
+                    EyeChartTheme.chartPaper.ignoresSafeArea()
+                } else {
+                    EyeChartTheme.backgroundGradient.ignoresSafeArea()
                 }
             }
+            .disabled(isSidebarExpanded)
+            .focusSection()
+            .zIndex(0)
+
+            // 收起时左上角显示当前选择的图标
+            if !isSidebarExpanded {
+                collapsedIconIndicator
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(.top, 18)
+                    .padding(.leading, 24)
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topLeading)))
+                    .zIndex(5)
+                    .ignoresSafeArea()
+            }
+
+            // 窄版悬浮抽屉侧边栏（232pt）
+            if isSidebarExpanded {
+                HStack(spacing: 0) {
+                    sidebarView
+                        .frame(width: 232)
+                        .background(Material.regular)
+                        .background(EyeChartTheme.sidebarBackground.opacity(0.90))
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .strokeBorder(EyeChartTheme.borderMedium, lineWidth: 1.2)
+                        )
+                        .shadow(color: Color.black.opacity(0.65), radius: 32, x: 10, y: 0)
+                        .padding(.leading, 24)
+                        .padding(.vertical, 28)
+                        .transition(.move(edge: .leading).combined(with: .opacity))
+                        .focusSection()
+
+                    Spacer()
+                }
+                .zIndex(10)
+                .ignoresSafeArea()
+            }
         }
+        .ignoresSafeArea()
+        .animation(.spring(response: 0.32, dampingFraction: 0.84), value: isSidebarExpanded)
         .onExitCommand {
-            openSidebar()
+            if isSidebarExpanded {
+                closeSidebarAndFocusContent()
+            } else {
+                openSidebar()
+            }
         }
         .onChange(of: focusedNavTab) { _, newTab in
             if let tab = newTab {
                 selectedTab = tab
-                if columnVisibility != .all {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-                        columnVisibility = .all
-                    }
-                }
-            } else {
-                if columnVisibility != .detailOnly {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-                        columnVisibility = .detailOnly
-                    }
-                }
+            } else if isSidebarExpanded {
+                isSidebarExpanded = false
             }
         }
         .preferredColorScheme(.dark)
@@ -106,35 +133,37 @@ public struct EyeChartRootView: View {
 
     private var sidebarView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(EyeChartTheme.prominentGradient)
-                        .frame(width: 44, height: 44)
+                        .frame(width: 38, height: 38)
                     Image(systemName: "eye.fill")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(.white)
                 }
                 .overlay(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .stroke(EyeChartTheme.borderMedium, lineWidth: 1.2)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(EyeChartTheme.borderMedium, lineWidth: 1)
                 )
                 .shadow(color: EyeChartTheme.primary.opacity(0.4), radius: 8, y: 3)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text(THLEyeChartSDK.configuration.appDisplayName)
-                        .font(.system(size: 23, weight: .black, design: .rounded))
+                        .font(.system(size: 19, weight: .black, design: .rounded))
                         .foregroundStyle(EyeChartTheme.textPrimary)
-                    Text("标准对数视力表")
-                        .font(.caption2.weight(.medium))
+                        .lineLimit(1)
+                    Text(EyeChartL10n.tr("app.subtitle"))
+                        .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(EyeChartTheme.textSecondary)
+                        .lineLimit(1)
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 36)
-            .padding(.bottom, 26)
+            .padding(.horizontal, 16)
+            .padding(.top, 28)
+            .padding(.bottom, 22)
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
                 ForEach(MainTab.allCases) { tab in
                     let isSelected = (selectedTab == tab)
                     let isFocused = (focusedNavTab == tab)
@@ -155,73 +184,62 @@ public struct EyeChartRootView: View {
                     .accessibilityIdentifier("nav.\(tab.rawValue)")
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 12)
             .focusSection()
             .defaultFocus($focusedNavTab, selectedTab)
 
             Spacer()
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("\(THLEyeChartSDK.configuration.appDisplayName) v\(THLEyeChartSDK.configuration.versionLabel)")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(EyeChartTheme.textSecondary)
-                Text("Apple TV • GB/T 11533")
-                    .font(.system(size: 11))
+                Text(EyeChartL10n.tr("app.footer.standard"))
+                    .font(.system(size: 10))
                     .foregroundStyle(EyeChartTheme.textMuted)
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 28)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var collapsedNavIndicator: some View {
-        HStack(spacing: 10) {
-            ZStack {
-                Circle()
-                    .fill(EyeChartTheme.prominentGradient)
-                    .frame(width: 28, height: 28)
-                Image(systemName: selectedTab.iconName)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-            }
-
-            Text(selectedTab.title)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundStyle(EyeChartTheme.textPrimary)
-
-            Image(systemName: "chevron.left.2")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(EyeChartTheme.textMuted)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(
-            Capsule()
-                .fill(EyeChartTheme.surfaceElevated.opacity(0.92))
+    private var collapsedIconIndicator: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(EyeChartTheme.sidebarBackground.opacity(0.88))
+                .frame(width: 44, height: 44)
                 .overlay(
-                    Capsule()
-                        .stroke(EyeChartTheme.borderSubtle, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(EyeChartTheme.borderMedium, lineWidth: 1.2)
                 )
-        )
-        .shadow(color: Color.black.opacity(0.35), radius: 10, y: 4)
+                .shadow(color: Color.black.opacity(0.32), radius: 10, y: 4)
+
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(EyeChartTheme.prominentGradient)
+                .frame(width: 32, height: 32)
+
+            Image(systemName: selectedTab.iconName)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(.white)
+        }
         .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("nav.collapsedIndicator")
+        .accessibilityLabel(EyeChartL10n.format("nav.collapsed.label", selectedTab.title))
+        .accessibilityValue(selectedTab.rawValue)
     }
 
     private func openSidebar() {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-            columnVisibility = .all
-        }
+        isSidebarExpanded = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
             focusedNavTab = selectedTab
         }
     }
 
     private func closeSidebarAndFocusContent() {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-            columnVisibility = .detailOnly
-        }
         focusedNavTab = nil
+        isSidebarExpanded = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
             contentFocusTrigger += 1
         }
@@ -237,20 +255,21 @@ private struct SidebarTabButton: View {
 
     var body: some View {
         Button(action: onSelect) {
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 Image(systemName: tab.iconName)
-                    .font(.system(size: 20, weight: isSelected || isFocused ? .bold : .medium))
+                    .font(.system(size: 19, weight: isSelected || isFocused ? .bold : .medium))
                     .foregroundStyle(isFocused ? .white : (isSelected ? EyeChartTheme.primary : EyeChartTheme.textSecondary))
-                    .frame(width: 28)
+                    .frame(width: 24)
 
                 Text(tab.title)
-                    .font(.system(size: 20, weight: isSelected || isFocused ? .bold : .medium, design: .rounded))
+                    .font(.system(size: 18, weight: isSelected || isFocused ? .bold : .medium, design: .rounded))
                     .foregroundStyle(isFocused ? .white : EyeChartTheme.textPrimary)
+                    .lineLimit(1)
 
-                Spacer()
+                Spacer(minLength: 4)
             }
-            .padding(.horizontal, 18)
-            .frame(height: 58)
+            .padding(.horizontal, 14)
+            .frame(height: 52)
         }
         .buttonStyle(SidebarTabButtonStyle(isSelected: isSelected, isFocused: isFocused))
         .focusEffectDisabled()
@@ -269,22 +288,22 @@ private struct SidebarTabButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(
                         isFocused
                         ? AnyShapeStyle(EyeChartTheme.prominentGradient)
-                        : AnyShapeStyle(isSelected ? EyeChartTheme.surfaceFocused : EyeChartTheme.surfaceCard.opacity(0.6))
+                        : AnyShapeStyle(isSelected ? EyeChartTheme.surfaceFocused : EyeChartTheme.surfaceCard.opacity(0.65))
                     )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(
-                        isFocused ? Color.white.opacity(0.42) : (isSelected ? EyeChartTheme.primary.opacity(0.5) : Color.clear),
+                        isFocused ? Color.white.opacity(0.45) : (isSelected ? EyeChartTheme.primary.opacity(0.55) : Color.clear),
                         lineWidth: 2
                     )
             )
             .scaleEffect(configuration.isPressed ? 0.97 : (isFocused ? 1.03 : 1.0))
-            .shadow(color: isFocused ? EyeChartTheme.focusedShadowColor : .clear, radius: 12, y: 4)
-            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: isFocused)
+            .shadow(color: isFocused ? EyeChartTheme.focusedShadowColor : .clear, radius: 10, y: 4)
+            .animation(.spring(response: 0.22, dampingFraction: 0.8), value: isFocused)
     }
 }

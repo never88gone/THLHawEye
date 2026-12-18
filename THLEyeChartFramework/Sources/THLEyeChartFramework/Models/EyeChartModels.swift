@@ -8,15 +8,22 @@ public enum EyeSide: String, CaseIterable, Codable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .left: return "左眼"
-        case .right: return "右眼"
+        case .left: return EyeChartL10n.tr("eye.left")
+        case .right: return EyeChartL10n.tr("eye.right")
         }
     }
 
     public var occlusionPrompt: String {
         switch self {
-        case .left: return "请轻遮右眼，使用左眼注视屏幕"
-        case .right: return "请轻遮左眼，使用右眼注视屏幕"
+        case .left: return EyeChartL10n.tr("eye.occlusion.left")
+        case .right: return EyeChartL10n.tr("eye.occlusion.right")
+        }
+    }
+
+    public var shortOcclusionPrompt: String {
+        switch self {
+        case .left: return EyeChartL10n.tr("eye.short_occlusion.left")
+        case .right: return EyeChartL10n.tr("eye.short_occlusion.right")
         }
     }
 
@@ -45,10 +52,19 @@ public enum OptotypeDirection: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .up: return "开口向上"
-        case .right: return "开口向右"
-        case .down: return "开口向下"
-        case .left: return "开口向左"
+        case .up: return EyeChartL10n.tr("direction.up")
+        case .right: return EyeChartL10n.tr("direction.right")
+        case .down: return EyeChartL10n.tr("direction.down")
+        case .left: return EyeChartL10n.tr("direction.left")
+        }
+    }
+
+    public var accessibilityTitle: String {
+        switch self {
+        case .up: return EyeChartL10n.tr("direction.a11y.up")
+        case .right: return EyeChartL10n.tr("direction.a11y.right")
+        case .down: return EyeChartL10n.tr("direction.a11y.down")
+        case .left: return EyeChartL10n.tr("direction.a11y.left")
         }
     }
 
@@ -70,15 +86,15 @@ public enum EyeChartInteractionMode: String, CaseIterable, Identifiable, Sendabl
 
     public var title: String {
         switch self {
-        case .fullWallChart: return "标准整表自测"
-        case .guidedExam: return "分眼互动测验"
+        case .fullWallChart: return EyeChartL10n.tr("mode.wall.title")
+        case .guidedExam: return EyeChartL10n.tr("mode.guided.title")
         }
     }
 
     public var subtitle: String {
         switch self {
-        case .fullWallChart: return "完整展示 4.0~5.3 视力表排行，遥控器上下定位当前最清晰可见的最小排"
-        case .guidedExam: return "引导交替遮眼（先左眼后右眼），逐排随机方向辨识并自动评定双眼视力"
+        case .fullWallChart: return EyeChartL10n.tr("mode.wall.subtitle")
+        case .guidedExam: return EyeChartL10n.tr("mode.guided.subtitle")
         }
     }
 }
@@ -135,7 +151,17 @@ public struct VisionMeasurementRecord: Identifiable, Codable, Equatable, Sendabl
     public let viewingDistanceMeters: Double
     public let leftEyeFivePoint: Double?
     public let rightEyeFivePoint: Double?
-    public let modeTitle: String
+    public let modeKey: String
+
+    private enum CodingKeys: String, CodingKey {
+        case id, measuredAt, tvSizeInches, viewingDistanceMeters, leftEyeFivePoint, rightEyeFivePoint
+        case modeKey = "modeTitle"
+    }
+
+    public var localizedModeTitle: String {
+        let translated = EyeChartL10n.tr(modeKey)
+        return translated == modeKey ? modeKey : translated
+    }
 
     public init(
         id: UUID = UUID(),
@@ -152,7 +178,7 @@ public struct VisionMeasurementRecord: Identifiable, Codable, Equatable, Sendabl
         self.viewingDistanceMeters = viewingDistanceMeters
         self.leftEyeFivePoint = leftEyeFivePoint
         self.rightEyeFivePoint = rightEyeFivePoint
-        self.modeTitle = modeTitle
+        self.modeKey = modeTitle
     }
 }
 

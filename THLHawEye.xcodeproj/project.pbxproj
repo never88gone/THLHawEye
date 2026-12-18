@@ -7,14 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		156F7DD9CD67867FEBEE9385 /* Pods_THLHawEye.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9E85CCCD0B07A67E68E27BFB /* Pods_THLHawEye.framework */; };
 		1F87054B384138BEFFB3FB5B /* EyeChartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EB0D89AEF666CFBF1C8F4A /* EyeChartTests.swift */; };
+		240115166ABC0CDA0402C98B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1665C58EAE3BBD46CB3B64CA /* InfoPlist.strings */; };
 		325D7AF72014BC3809DE308C /* THLHawEyeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 684B2EC994CAE3046E5A2505 /* THLHawEyeUITests.swift */; };
+		3E605B600B3C784314FF6883 /* Pods_THLEyeChartTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B1993801DE9294E60C529422 /* Pods_THLEyeChartTests.framework */; };
 		3F2759FFEEE057422B45DA98 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E453DDDCB060A1B3A446F09A /* Foundation.framework */; };
-		6CAD64B622B9BF7A3B8C1CD5 /* Pods_THLEyeChartTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DEEC78F593B98D86B4F141E0 /* Pods_THLEyeChartTests.framework */; };
+		4EFD74B6589F1C9C60EAAB04 /* Pods_THLHawEyeTopShelf.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB7BE7044F976A79595FFE5 /* Pods_THLHawEyeTopShelf.framework */; };
 		721C126E3C6D38DA638F75AE /* TVServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E1D4BBF16855405199B4CCB /* TVServices.framework */; };
+		8058CF54D3C1F9F336C06110 /* Pods_THLHawEye.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 95EC5BD0B34595B97AD799AD /* Pods_THLHawEye.framework */; };
 		849E64B6DA6F5A696F5FBEF0 /* THLHawEyeTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F9F33DF9CCF694F0C7F60DAD /* THLHawEyeTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		8C87F40FB82340166747CECC /* Pods_THLHawEyeTopShelf.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0C19FA4CB7B6D28C23809A01 /* Pods_THLHawEyeTopShelf.framework */; };
 		A0B30CEF2836D99141AB1092 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BD6D7336515B8307C22D8F81 /* PrivacyInfo.xcprivacy */; };
 		A56F1BF3A1BFC87353878D25 /* TopShelfKeychainAccessGroupResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E57616E33C76250E2C36E3B /* TopShelfKeychainAccessGroupResolver.swift */; };
 		AF7F77C48413F77D136C01E4 /* ContentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8B07B37FDE8D38B38F9AEA /* ContentProvider.swift */; };
@@ -61,36 +62,38 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		03E008DEBCC14093157CD231 /* Pods-THLHawEye.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLHawEye.release.xcconfig"; path = "Target Support Files/Pods-THLHawEye/Pods-THLHawEye.release.xcconfig"; sourceTree = "<group>"; };
 		080BB641FFE9A27D83F407FB /* THLHawEyeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = THLHawEyeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		09A2D2CD0A22960E899EE470 /* THLHawEyeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = THLHawEyeApp.swift; sourceTree = "<group>"; };
-		0BEC74F3DD09DE4358554A83 /* Pods-THLHawEye.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLHawEye.debug.xcconfig"; path = "Target Support Files/Pods-THLHawEye/Pods-THLHawEye.debug.xcconfig"; sourceTree = "<group>"; };
-		0C19FA4CB7B6D28C23809A01 /* Pods_THLHawEyeTopShelf.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_THLHawEyeTopShelf.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		0E57616E33C76250E2C36E3B /* TopShelfKeychainAccessGroupResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopShelfKeychainAccessGroupResolver.swift; sourceTree = "<group>"; };
-		13CE67303804042BA7622781 /* Pods-THLHawEyeTopShelf.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLHawEyeTopShelf.debug.xcconfig"; path = "Target Support Files/Pods-THLHawEyeTopShelf/Pods-THLHawEyeTopShelf.debug.xcconfig"; sourceTree = "<group>"; };
-		22170591C6AB8E4A0ECC59F8 /* Pods-THLEyeChartTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLEyeChartTests.release.xcconfig"; path = "Target Support Files/Pods-THLEyeChartTests/Pods-THLEyeChartTests.release.xcconfig"; sourceTree = "<group>"; };
+		1DB7BE7044F976A79595FFE5 /* Pods_THLHawEyeTopShelf.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_THLHawEyeTopShelf.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		2364EFA711E25378CF7302D7 /* THLHawEye.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = THLHawEye.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2C8B07B37FDE8D38B38F9AEA /* ContentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentProvider.swift; sourceTree = "<group>"; };
 		37576D616CD3CEA1AEB932C2 /* THLEyeChartTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = THLEyeChartTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3868DC5B57B00D19BB194A1F /* Pods-THLHawEyeTopShelf.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLHawEyeTopShelf.debug.xcconfig"; path = "Target Support Files/Pods-THLHawEyeTopShelf/Pods-THLHawEyeTopShelf.debug.xcconfig"; sourceTree = "<group>"; };
 		49B7811BD1D405313B85730B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		50F195831EAB36AACE6DDCC4 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		5E1D4BBF16855405199B4CCB /* TVServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = TVServices.framework; path = System/Library/Frameworks/TVServices.framework; sourceTree = SDKROOT; };
 		684B2EC994CAE3046E5A2505 /* THLHawEyeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = THLHawEyeUITests.swift; sourceTree = "<group>"; };
-		9E85CCCD0B07A67E68E27BFB /* Pods_THLHawEye.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_THLHawEye.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		A3BD6DDB2A772A0B5EC3D0AA /* Pods-THLHawEyeTopShelf.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLHawEyeTopShelf.release.xcconfig"; path = "Target Support Files/Pods-THLHawEyeTopShelf/Pods-THLHawEyeTopShelf.release.xcconfig"; sourceTree = "<group>"; };
-		BA14D26A0B459D4375FF1BAC /* Pods-THLEyeChartTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLEyeChartTests.debug.xcconfig"; path = "Target Support Files/Pods-THLEyeChartTests/Pods-THLEyeChartTests.debug.xcconfig"; sourceTree = "<group>"; };
+		78E1050DC1AEF1F8EC373DCE /* Pods-THLHawEye.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLHawEye.debug.xcconfig"; path = "Target Support Files/Pods-THLHawEye/Pods-THLHawEye.debug.xcconfig"; sourceTree = "<group>"; };
+		7B37B5FE8EA887B1E49D0D90 /* Pods-THLEyeChartTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLEyeChartTests.release.xcconfig"; path = "Target Support Files/Pods-THLEyeChartTests/Pods-THLEyeChartTests.release.xcconfig"; sourceTree = "<group>"; };
+		829AFC0B378846C09C6FA65A /* Pods-THLHawEye.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLHawEye.release.xcconfig"; path = "Target Support Files/Pods-THLHawEye/Pods-THLHawEye.release.xcconfig"; sourceTree = "<group>"; };
+		95EC5BD0B34595B97AD799AD /* Pods_THLHawEye.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_THLHawEye.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		9AA632CA242FD4575E5E4EFA /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		B1993801DE9294E60C529422 /* Pods_THLEyeChartTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_THLEyeChartTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD6D7336515B8307C22D8F81 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		DEEC78F593B98D86B4F141E0 /* Pods_THLEyeChartTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_THLEyeChartTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3D81A4881A510C8379812F3 /* Pods-THLHawEyeTopShelf.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLHawEyeTopShelf.release.xcconfig"; path = "Target Support Files/Pods-THLHawEyeTopShelf/Pods-THLHawEyeTopShelf.release.xcconfig"; sourceTree = "<group>"; };
+		D7C7D4C318CBCAF5ADD90C6B /* Pods-THLEyeChartTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-THLEyeChartTests.debug.xcconfig"; path = "Target Support Files/Pods-THLEyeChartTests/Pods-THLEyeChartTests.debug.xcconfig"; sourceTree = "<group>"; };
 		E453DDDCB060A1B3A446F09A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		E5EB0D89AEF666CFBF1C8F4A /* EyeChartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EyeChartTests.swift; sourceTree = "<group>"; };
 		F9F33DF9CCF694F0C7F60DAD /* THLHawEyeTopShelf.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = THLHawEyeTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		94F083E6778013E5A3574D51 /* Frameworks */ = {
+		075C1BE4D6F632328EA2D2FC /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				156F7DD9CD67867FEBEE9385 /* Pods_THLHawEye.framework in Frameworks */,
+				8058CF54D3C1F9F336C06110 /* Pods_THLHawEye.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -100,15 +103,15 @@
 			files = (
 				3F2759FFEEE057422B45DA98 /* Foundation.framework in Frameworks */,
 				721C126E3C6D38DA638F75AE /* TVServices.framework in Frameworks */,
-				8C87F40FB82340166747CECC /* Pods_THLHawEyeTopShelf.framework in Frameworks */,
+				4EFD74B6589F1C9C60EAAB04 /* Pods_THLHawEyeTopShelf.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D6BDA0BD1D1D3E829FE7C822 /* Frameworks */ = {
+		C4BD3289641710AA28248160 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6CAD64B622B9BF7A3B8C1CD5 /* Pods_THLEyeChartTests.framework in Frameworks */,
+				3E605B600B3C784314FF6883 /* Pods_THLEyeChartTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -128,9 +131,9 @@
 			children = (
 				E453DDDCB060A1B3A446F09A /* Foundation.framework */,
 				5E1D4BBF16855405199B4CCB /* TVServices.framework */,
-				DEEC78F593B98D86B4F141E0 /* Pods_THLEyeChartTests.framework */,
-				9E85CCCD0B07A67E68E27BFB /* Pods_THLHawEye.framework */,
-				0C19FA4CB7B6D28C23809A01 /* Pods_THLHawEyeTopShelf.framework */,
+				B1993801DE9294E60C529422 /* Pods_THLEyeChartTests.framework */,
+				95EC5BD0B34595B97AD799AD /* Pods_THLHawEye.framework */,
+				1DB7BE7044F976A79595FFE5 /* Pods_THLHawEyeTopShelf.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -144,26 +147,26 @@
 			path = THLHawEye;
 			sourceTree = "<group>";
 		};
+		342E6DDFB926693132D63423 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				D7C7D4C318CBCAF5ADD90C6B /* Pods-THLEyeChartTests.debug.xcconfig */,
+				7B37B5FE8EA887B1E49D0D90 /* Pods-THLEyeChartTests.release.xcconfig */,
+				78E1050DC1AEF1F8EC373DCE /* Pods-THLHawEye.debug.xcconfig */,
+				829AFC0B378846C09C6FA65A /* Pods-THLHawEye.release.xcconfig */,
+				3868DC5B57B00D19BB194A1F /* Pods-THLHawEyeTopShelf.debug.xcconfig */,
+				D3D81A4881A510C8379812F3 /* Pods-THLHawEyeTopShelf.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		6243F7287DEEC706CA38C592 /* THLHawEyeUITests */ = {
 			isa = PBXGroup;
 			children = (
 				684B2EC994CAE3046E5A2505 /* THLHawEyeUITests.swift */,
 			);
 			path = THLHawEyeUITests;
-			sourceTree = "<group>";
-		};
-		687022F4BEF46D63D1DEBE9C /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				BA14D26A0B459D4375FF1BAC /* Pods-THLEyeChartTests.debug.xcconfig */,
-				22170591C6AB8E4A0ECC59F8 /* Pods-THLEyeChartTests.release.xcconfig */,
-				0BEC74F3DD09DE4358554A83 /* Pods-THLHawEye.debug.xcconfig */,
-				03E008DEBCC14093157CD231 /* Pods-THLHawEye.release.xcconfig */,
-				13CE67303804042BA7622781 /* Pods-THLHawEyeTopShelf.debug.xcconfig */,
-				A3BD6DDB2A772A0B5EC3D0AA /* Pods-THLHawEyeTopShelf.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
 			sourceTree = "<group>";
 		};
 		A56F72CACBEE6277BA92F6C7 /* THLHawEyeTopShelf */ = {
@@ -195,7 +198,7 @@
 				6243F7287DEEC706CA38C592 /* THLHawEyeUITests */,
 				1D67B0820BE5BC7E712A3414 /* Frameworks */,
 				AA263FE2F67BF9DD0C3F4938 /* Products */,
-				687022F4BEF46D63D1DEBE9C /* Pods */,
+				342E6DDFB926693132D63423 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -204,6 +207,7 @@
 			children = (
 				BD6D7336515B8307C22D8F81 /* PrivacyInfo.xcprivacy */,
 				09A2D2CD0A22960E899EE470 /* THLHawEyeApp.swift */,
+				1665C58EAE3BBD46CB3B64CA /* InfoPlist.strings */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -215,14 +219,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5B93F7BAA5297D2B582BE436 /* Build configuration list for PBXNativeTarget "THLHawEye" */;
 			buildPhases = (
-				3CF4F7C403BD19F331A4D13C /* [CP] Check Pods Manifest.lock */,
+				6235411C1DC318C1F2D3F35C /* [CP] Check Pods Manifest.lock */,
 				20BFA25788B1EB9EE9BFC093 /* Update Build Number */,
 				8D2EEEDE8871E2D647A77DAB /* Sources */,
 				41D1EC0AB915446D3D91EE74 /* Resources */,
 				503771042C871F56D1AD69E9 /* Embed Foundation Extensions */,
 				B7C76EB60998B19E0C757797 /* Normalize tvOS Alternate Icons */,
-				94F083E6778013E5A3574D51 /* Frameworks */,
-				D1CA8095BA3CB51D7787DB14 /* [CP] Embed Pods Frameworks */,
+				075C1BE4D6F632328EA2D2FC /* Frameworks */,
+				2E5258DFBDD2FEE6DA6F77E6 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -238,7 +242,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5934DCD39B1669C6AC331DD9 /* Build configuration list for PBXNativeTarget "THLHawEyeTopShelf" */;
 			buildPhases = (
-				17F63C9528FA17B75300696F /* [CP] Check Pods Manifest.lock */,
+				E4CE94B728B0933DA35CA08D /* [CP] Check Pods Manifest.lock */,
 				CD1D378666ACFD153AA04B50 /* Sources */,
 				9D58E6C1A2F44CD319FD7DEF /* Frameworks */,
 			);
@@ -255,9 +259,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A1B8D66B7BFEC8828E08BDFE /* Build configuration list for PBXNativeTarget "THLEyeChartTests" */;
 			buildPhases = (
-				084EF1B4C6001986CE490A59 /* [CP] Check Pods Manifest.lock */,
+				994BBFC1D9FAE7F629B0DBEC /* [CP] Check Pods Manifest.lock */,
 				7CEEAE0D897DFEDAF2677EF2 /* Sources */,
-				D6BDA0BD1D1D3E829FE7C822 /* Frameworks */,
+				C4BD3289641710AA28248160 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -306,11 +310,12 @@
 				};
 			};
 			buildConfigurationList = 11ACD28CA234FEF0751FAEA2 /* Build configuration list for PBXProject "THLHawEye" */;
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = B45D351E26D293D8CA77E202;
 			minimizedProjectReferenceProxies = 1;
@@ -333,6 +338,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F981724BF23A27DBD7C0D921 /* Assets.xcassets in Resources */,
+				240115166ABC0CDA0402C98B /* InfoPlist.strings in Resources */,
 				A0B30CEF2836D99141AB1092 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -340,50 +346,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		084EF1B4C6001986CE490A59 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-THLEyeChartTests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		17F63C9528FA17B75300696F /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-THLHawEyeTopShelf-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 		20BFA25788B1EB9EE9BFC093 /* Update Build Number */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -402,7 +364,24 @@
 			shellPath = /bin/sh;
 			shellScript = "export TZ=\"Asia/Shanghai\"\nbuildNumber=${BUILD_NUMBER:-$(TZ=\"Asia/Shanghai\" date +%Y%m%d%H%M%S)}\nif [ \"$CONFIGURATION\" == \"Release\" ] || [ -n \"$BUILD_NUMBER\" ] || [ \"$FORCE_BUMP_BUILD\" == \"1\" ]; then\n  target_plist=\"${SRCROOT}/${INFOPLIST_FILE}\"\n  [ -f \"$target_plist\" ] && /usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $buildNumber\" \"$target_plist\" || true\n  [ -n \"$TARGET_BUILD_DIR\" ] && [ -n \"$INFOPLIST_PATH\" ] && [ -f \"$TARGET_BUILD_DIR/$INFOPLIST_PATH\" ] && /usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $buildNumber\" \"$TARGET_BUILD_DIR/$INFOPLIST_PATH\" || true\nfi\n";
 		};
-		3CF4F7C403BD19F331A4D13C /* [CP] Check Pods Manifest.lock */ = {
+		2E5258DFBDD2FEE6DA6F77E6 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-THLHawEye/Pods-THLHawEye-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-THLHawEye/Pods-THLHawEye-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-THLHawEye/Pods-THLHawEye-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		6235411C1DC318C1F2D3F35C /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -418,6 +397,28 @@
 			);
 			outputPaths = (
 				"$(DERIVED_FILE_DIR)/Pods-THLHawEye-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		994BBFC1D9FAE7F629B0DBEC /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-THLEyeChartTests-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -442,21 +443,26 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\nBUILT_PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n[ -f \"$BUILT_PLIST\" ] || exit 0\npython3 - \"$BUILT_PLIST\" <<'PY'\nimport plistlib, sys\nfrom pathlib import Path\np = Path(sys.argv[1])\ndata = plistlib.loads(p.read_bytes())\nicons = data.get(\"CFBundleIcons\")\nif isinstance(icons, dict) and isinstance(icons.get(\"CFBundleAlternateIcons\"), dict):\n    icons[\"CFBundleAlternateIcons\"] = sorted(icons[\"CFBundleAlternateIcons\"].keys())\n    p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))\nPY\n";
 		};
-		D1CA8095BA3CB51D7787DB14 /* [CP] Embed Pods Frameworks */ = {
+		E4CE94B728B0933DA35CA08D /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-THLHawEye/Pods-THLHawEye-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Embed Pods Frameworks";
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-THLHawEye/Pods-THLHawEye-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-THLHawEyeTopShelf-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-THLHawEye/Pods-THLHawEye-frameworks.sh\"\n";
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -514,6 +520,18 @@
 			targetProxy = 422381FBED1A5C13C71704E3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		1665C58EAE3BBD46CB3B64CA /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				9AA632CA242FD4575E5E4EFA /* en */,
+				50F195831EAB36AACE6DDCC4 /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		0F9668C64F38C80207F155BC /* Debug */ = {
@@ -645,7 +663,7 @@
 		};
 		2FAB9F058E0F9E85E987B00B /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 03E008DEBCC14093157CD231 /* Pods-THLHawEye.release.xcconfig */;
+			baseConfigurationReference = 829AFC0B378846C09C6FA65A /* Pods-THLHawEye.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -692,7 +710,7 @@
 		};
 		36DBC276695B70B9DC9622C8 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BA14D26A0B459D4375FF1BAC /* Pods-THLEyeChartTests.debug.xcconfig */;
+			baseConfigurationReference = D7C7D4C318CBCAF5ADD90C6B /* Pods-THLEyeChartTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGNING_ALLOWED = NO;
@@ -711,7 +729,7 @@
 		};
 		42CFB4473EC5038AB5BB4D96 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 13CE67303804042BA7622781 /* Pods-THLHawEyeTopShelf.debug.xcconfig */;
+			baseConfigurationReference = 3868DC5B57B00D19BB194A1F /* Pods-THLHawEyeTopShelf.debug.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = THLHawEyeTopShelf/THLHawEyeTopShelf.entitlements;
@@ -737,7 +755,7 @@
 		};
 		5AA99B4E1EBBAEDBB6C473F4 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 22170591C6AB8E4A0ECC59F8 /* Pods-THLEyeChartTests.release.xcconfig */;
+			baseConfigurationReference = 7B37B5FE8EA887B1E49D0D90 /* Pods-THLEyeChartTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGNING_ALLOWED = NO;
@@ -774,7 +792,7 @@
 		};
 		B19EE495BDA7A7C68536C285 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A3BD6DDB2A772A0B5EC3D0AA /* Pods-THLHawEyeTopShelf.release.xcconfig */;
+			baseConfigurationReference = D3D81A4881A510C8379812F3 /* Pods-THLHawEyeTopShelf.release.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = THLHawEyeTopShelf/THLHawEyeTopShelf.entitlements;
@@ -801,7 +819,7 @@
 		};
 		C6089D325BB8A62A517D3FA5 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0BEC74F3DD09DE4358554A83 /* Pods-THLHawEye.debug.xcconfig */;
+			baseConfigurationReference = 78E1050DC1AEF1F8EC373DCE /* Pods-THLHawEye.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;

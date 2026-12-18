@@ -15,10 +15,10 @@ struct EyeChartHistoryView: View {
             VStack(alignment: .leading, spacing: 24) {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("视力检测历史档案")
+                        Text(EyeChartL10n.tr("history.title"))
                             .font(.title2.weight(.bold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
-                        Text("记录保存在本机，便于追踪不同时期双眼视力变化与屏幕环境")
+                        Text(EyeChartL10n.tr("history.subtitle"))
                             .font(.callout)
                             .foregroundStyle(EyeChartTheme.textSecondary)
                     }
@@ -29,7 +29,7 @@ struct EyeChartHistoryView: View {
                         Button {
                             store.clearRecords()
                         } label: {
-                            Label("清空记录", systemImage: "trash")
+                            Label(EyeChartL10n.tr("history.clear"), systemImage: "trash")
                                 .font(.callout.weight(.semibold))
                                 .foregroundStyle(EyeChartTheme.primaryHover)
                                 .padding(.horizontal, 18)
@@ -37,19 +37,24 @@ struct EyeChartHistoryView: View {
                         }
                         .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 14))
                         .focusEffectDisabled()
+                        .onMoveCommand { direction in
+                            if direction == .left {
+                                onRequestFocusSidebar()
+                            }
+                        }
                     }
                 }
-                .padding(.top, 64)
+                .padding(.top, 76)
 
                 if store.records.isEmpty {
                     VStack(spacing: 14) {
                         Image(systemName: "waveform.path.ecg.rectangle")
                             .font(.system(size: 54))
                             .foregroundStyle(EyeChartTheme.textSecondary)
-                        Text("暂无视力检测记录")
+                        Text(EyeChartL10n.tr("history.empty.title"))
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
-                        Text("在「全屏视力表」中完成选排或分眼互动测验后，评估档案将自动保存至此。")
+                        Text(EyeChartL10n.tr("history.empty.desc"))
                             .font(.callout)
                             .foregroundStyle(EyeChartTheme.textSecondary)
                     }
@@ -91,13 +96,18 @@ struct EyeChartHistoryView: View {
                         .padding(.vertical, 4)
                         .background(Capsule().fill(EyeChartTheme.badgeColor(named: summary.levelBadgeColorName)))
 
-                    Text(record.modeTitle)
+                    Text(record.localizedModeTitle)
                         .font(.callout.weight(.semibold))
                         .foregroundStyle(EyeChartTheme.textPrimary)
                 }
 
                 Text(
-                    "\(Self.dateFormatter.string(from: record.measuredAt)) · \(Int(record.tvSizeInches))\" 电视 · 视距 \(String(format: "%.1f", record.viewingDistanceMeters))m"
+                    EyeChartL10n.format(
+                        "history.meta_format",
+                        Self.dateFormatter.string(from: record.measuredAt),
+                        Int(record.tvSizeInches),
+                        record.viewingDistanceMeters
+                    )
                 )
                 .font(.caption)
                 .foregroundStyle(EyeChartTheme.textSecondary)
@@ -107,7 +117,7 @@ struct EyeChartHistoryView: View {
 
             HStack(spacing: 22) {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("左眼")
+                    Text(EyeChartL10n.tr("eye.left"))
                         .font(.caption2)
                         .foregroundStyle(EyeChartTheme.textSecondary)
                     Text(record.leftEyeFivePoint.map { String(format: "%.1f", $0) } ?? "--")
@@ -116,7 +126,7 @@ struct EyeChartHistoryView: View {
                 }
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("右眼")
+                    Text(EyeChartL10n.tr("eye.right"))
                         .font(.caption2)
                         .foregroundStyle(EyeChartTheme.textSecondary)
                     Text(record.rightEyeFivePoint.map { String(format: "%.1f", $0) } ?? "--")

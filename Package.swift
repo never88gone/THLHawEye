@@ -4,6 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "THLEyeChartFramework",
+    defaultLocalization: "zh-Hans",
     platforms: [
         .tvOS(.v17)
     ],

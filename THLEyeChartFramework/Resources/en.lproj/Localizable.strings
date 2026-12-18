@@ -1,0 +1,140 @@
+/* Sidebar & Navigation */
+"app.subtitle" = "Standard Eye Chart";
+"app.footer.standard" = "Apple TV • GB/T 11533";
+"tab.testing" = "Eye Chart";
+"tab.calibration" = "Calibration";
+"tab.history" = "History";
+"tab.settings" = "Settings";
+"nav.collapsed.label" = "Section: %@";
+
+/* Eye Sides & Directions */
+"eye.left" = "Left Eye";
+"eye.right" = "Right Eye";
+"eye.occlusion.left" = "Cover right eye, view with left eye";
+"eye.occlusion.right" = "Cover left eye, view with right eye";
+"eye.short_occlusion.left" = "Left (Cover R)";
+"eye.short_occlusion.right" = "Right (Cover L)";
+"direction.up" = "Up";
+"direction.right" = "Right";
+"direction.down" = "Down";
+"direction.left" = "Left";
+"direction.a11y.up" = "Opening Up";
+"direction.a11y.right" = "Opening Right";
+"direction.a11y.down" = "Opening Down";
+"direction.a11y.left" = "Opening Left";
+
+/* Testing Modes & Fullscreen Wall Chart */
+"mode.wall.title" = "Full-Screen Chart";
+"mode.wall.subtitle" = "Full-screen 4.0~5.3 chart rows; highlight the smallest clearly visible line";
+"mode.guided.title" = "Guided Monocular Exam";
+"mode.guided.subtitle" = "Guided alternating eye cover with randomized E directions and vision analysis";
+"chart.button.guided" = "Guided Exam";
+"chart.button.report" = "Report";
+"chart.eye_score" = "%@ %.1f";
+"chart.params_format" = "%d\" · %.1fm";
+
+/* Guided Exam & Interactive Prompt */
+"exam.guide.title.left" = "Step 1: Left Eye Exam";
+"exam.guide.title.right" = "Step 2: Right Eye Exam";
+"exam.guide.desc" = "Gently cover the untested eye without pressing the eyeball and keep looking naturally at the TV.";
+"exam.guide.confirm" = "Ready, Start %@ Exam";
+"exam.guide.back" = "Back to Eye Chart";
+"exam.prompt.testing" = "Testing: %@ (%@)";
+"exam.prompt.keep_occluded.left" = "Keep right eye covered";
+"exam.prompt.keep_occluded.right" = "Keep left eye covered";
+"exam.prompt.row_info" = "Row: %@ (Decimal %@)";
+"exam.prompt.exit" = "Exit Exam";
+"exam.prompt.instruction" = "Select the opening direction of the E optotype (2 correct answers advance)";
+
+/* Assessment Report */
+"report.title" = "Vision Assessment Report";
+"report.eye_card.left" = "Left Eye (L)";
+"report.eye_card.right" = "Right Eye (R)";
+"report.eye_card.decimal_snellen" = "Decimal %@ · %@";
+"report.eye_card.untested" = "Not Tested";
+"report.balance.title" = "Binocular Balance & Calibration";
+"report.balance.params" = "Calibration: %d\" TV · Distance %.1f m";
+"report.tips.title" = "Eye Care Recommendations";
+"report.button.retry" = "Retake Guided Exam";
+"report.button.back" = "Back to Eye Chart";
+
+"report.level.excellent" = "Excellent";
+"report.headline.excellent" = "Visual acuity exceeds the standard 5.0 (20/20) baseline with crisp recognition.";
+"report.tip.excellent" = "Maintain healthy viewing distances and outdoor daylight; recheck every six months.";
+"report.level.normal" = "Normal";
+"report.headline.normal" = "Meets the standard 5.0 (1.0 / 20/20) acuity benchmark within a healthy range.";
+"report.tip.normal" = "Keep your viewing distance at roughly 2.5x the TV diagonal to reduce eye strain.";
+"report.level.mild" = "Mild Variance";
+"report.headline.mild" = "Acuity in the 4.8~4.9 range may reflect temporary eye fatigue or mild refractive shift.";
+"report.tip.mild" = "Rest your eyes overnight and retest under even ambient room lighting.";
+"report.level.attention" = "Attention Advised";
+"report.headline.attention" = "Below the 4.8 reference threshold; a professional optometry checkup is recommended.";
+"report.tip.attention" = "If you wear glasses, compare results both with and without corrective lenses.";
+"report.level.checkup" = "Optometry Checkup";
+"report.headline.checkup" = "Lowest recognized row is below 4.5; please schedule a professional eye exam.";
+"report.tip.checkup" = "This home screening tool is for reference only and does not replace clinical refraction.";
+"report.tip.base_1" = "Maintain soft, uniform indoor lighting and avoid harsh screen glare.";
+"report.tip.base_2" = "Look at distant objects for 20 seconds after every 40 minutes of screen viewing.";
+"report.balance.even" = "Both eyes are balanced (Left %.1f / Right %.1f) with minimal disparity.";
+"report.balance.slight" = "Minor difference detected (Left %.1f / Right %.1f), within normal variation.";
+"report.balance.weaker" = "Noticeable disparity (Left %.1f / Right %.1f, %@ weaker); avoid side-lying screen strain.";
+"report.balance.only_left" = "Only left eye recorded (%.1f); test the right eye to evaluate binocular balance.";
+"report.balance.only_right" = "Only right eye recorded (%.1f); test the left eye to evaluate binocular balance.";
+"report.balance.none" = "No monocular or binocular measurements recorded yet.";
+
+/* Screen & Distance Calibration */
+"calibration.header.title" = "TV Size & Distance Calibration";
+"calibration.header.subtitle" = "Applies GB/T 11533-2011 logarithmic visual angle formulas (1 arcmin gap at 5.0) scaled to physical TV height and distance.";
+"calibration.size.title" = "Select TV Diagonal Size";
+"calibration.size.current" = "Current: %d\" (16:9)";
+"calibration.size.height" = "H %.0f cm";
+"calibration.distance.title" = "Select Viewing Distance";
+"calibration.distance.current" = "Current: %.1f m";
+"calibration.distance.tag.living_room" = "Living Room";
+"calibration.distance.tag.standard" = "Standard";
+"calibration.distance.tag.close" = "Close Range";
+"calibration.advisory.too_close" = "Viewing distance is too short (< 5 pt at 5.0); step back past 2.5m for higher precision.";
+"calibration.advisory.too_far" = "Large optotypes approach canvas height limits on this screen; adaptive layout applied.";
+"calibration.ruler.title" = "Physical Scale Reference (compare against a 54mm bank card edge)";
+"calibration.ruler.caption" = "50 mm On-Screen Reference Line";
+"calibration.ruler.points" = "Approx. %.1f logical pt";
+"calibration.sample.40" = "4.0 (0.1) Optotype Size";
+"calibration.sample.50" = "5.0 (1.0) Optotype Size";
+"calibration.sample.value" = "%.1f mm (%.1f pt)";
+
+/* History Records */
+"history.title" = "Vision Test History";
+"history.subtitle" = "Stored locally on Apple TV to track vision changes across lighting and distances";
+"history.clear" = "Clear History";
+"history.empty.title" = "No Vision Records Yet";
+"history.empty.desc" = "Select a row on the Eye Chart or finish a Guided Exam to save your assessment.";
+"history.meta_format" = "%@ · %d\" TV · %.1fm";
+
+/* Settings & Feedback */
+"settings.title" = "Settings";
+"settings.section.desktop" = "App Icon & Top Shelf";
+"settings.section.contact" = "Contact & Feedback";
+"settings.section.about" = "About & Info";
+"settings.desktop.title" = "App Icon & Top Shelf Appearance";
+"settings.desktop.subtitle" = "Customize your Apple TV Home Screen icon and Top Shelf banner synced securely to the extension.";
+"settings.desktop.icon.title" = "Choose App Icon";
+"settings.desktop.icon.current" = "Active Icon: %@";
+"settings.desktop.icon.default_name" = "Default App Icon";
+"settings.desktop.icon.default_subtitle" = "Standard layered TV app icon";
+"settings.desktop.icon.neon_title" = "Neon Glass";
+"settings.desktop.icon.neon_subtitle" = "Iridescent layered glass aesthetic";
+"settings.desktop.topshelf.title" = "Choose Top Shelf Artwork";
+"settings.desktop.topshelf.subtitle" = "Customize Apple TV Home Screen Top Shelf cards and artwork";
+"settings.contact.title" = "Contact & Feedback";
+"settings.contact.subtitle" = "Have screen calibration questions or feature suggestions? Reach out via our official Telegram channel below.";
+"settings.contact.telegram_title" = "Official Telegram Support";
+"settings.contact.telegram_hint" = "Scan the QR code or search the handle to send feedback and calibration suggestions";
+"settings.contact.qr_caption" = "Scan with phone to join";
+"settings.contact.notice" = "Scan the QR code on the right or search %@ on Telegram";
+"settings.about.title" = "About %@";
+"settings.about.version" = "App Version";
+"settings.about.standard" = "Chart Standard";
+"settings.about.standard_value" = "GB/T 11533-2011 Logarithmic (5-Point)";
+"settings.about.framework" = "Framework";
+"settings.about.disclaimer_title" = "Health & Usage Notice";
+"settings.about.disclaimer_body" = "This app scales E optotypes using physical TV dimensions and viewing distance for convenient home self-screening and tracking. Results vary with ambient lighting and posture and do not substitute professional clinical eye exams.";

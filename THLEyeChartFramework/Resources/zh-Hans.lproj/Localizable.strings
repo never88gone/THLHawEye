@@ -1,0 +1,140 @@
+/* 侧栏与导航 */
+"app.subtitle" = "标准对数视力表";
+"app.footer.standard" = "Apple TV • GB/T 11533";
+"tab.testing" = "视力表";
+"tab.calibration" = "校准";
+"tab.history" = "档案";
+"tab.settings" = "设置";
+"nav.collapsed.label" = "当前栏目：%@";
+
+/* 眼别与方向 */
+"eye.left" = "左眼";
+"eye.right" = "右眼";
+"eye.occlusion.left" = "请轻遮右眼，使用左眼注视屏幕";
+"eye.occlusion.right" = "请轻遮左眼，使用右眼注视屏幕";
+"eye.short_occlusion.left" = "测左眼(遮右)";
+"eye.short_occlusion.right" = "测右眼(遮左)";
+"direction.up" = "向上";
+"direction.right" = "向右";
+"direction.down" = "向下";
+"direction.left" = "向左";
+"direction.a11y.up" = "开口向上";
+"direction.a11y.right" = "开口向右";
+"direction.a11y.down" = "开口向下";
+"direction.a11y.left" = "开口向左";
+
+/* 测验模式与全屏视力表 */
+"mode.wall.title" = "全屏标准表自测";
+"mode.wall.subtitle" = "全屏展示 4.0~5.3 视力表排行，上下定位最清晰可见的最小排";
+"mode.guided.title" = "分眼引导互动测验";
+"mode.guided.subtitle" = "引导交替遮眼（先左眼后右眼），逐排随机方向辨识并评定双眼视力";
+"chart.button.guided" = "分眼测验";
+"chart.button.report" = "报告";
+"chart.eye_score" = "%@ %.1f";
+"chart.params_format" = "%d\" · %.1fm";
+
+/* 分眼引导与互动辨识 */
+"exam.guide.title.left" = "第一步：检测左眼";
+"exam.guide.title.right" = "第二步：检测右眼";
+"exam.guide.desc" = "请轻遮非检测侧眼睛（避免用力按压眼球），保持自然睁眼注视屏幕。";
+"exam.guide.confirm" = "我已遮好，开始%@检测";
+"exam.guide.back" = "返回全屏视力表";
+"exam.prompt.testing" = "正在检测：%@（%@）";
+"exam.prompt.keep_occluded.left" = "请保持遮挡右眼";
+"exam.prompt.keep_occluded.right" = "请保持遮挡左眼";
+"exam.prompt.row_info" = "当前视标排：%@（小数 %@）";
+"exam.prompt.exit" = "退出测验";
+"exam.prompt.instruction" = "请选择上方 E 字视标的开口方向（同排答对 2 次自动升级）";
+
+/* 评估报告 */
+"report.title" = "视力检测综合评估报告";
+"report.eye_card.left" = "左眼（L）视力";
+"report.eye_card.right" = "右眼（R）视力";
+"report.eye_card.decimal_snellen" = "小数 %@ · %@";
+"report.eye_card.untested" = "未检测";
+"report.balance.title" = "双眼平衡与视距参考";
+"report.balance.params" = "校准参数：%d 英寸电视 · 观看距离 %.1f 米";
+"report.tips.title" = "护眼与复查建议";
+"report.button.retry" = "重新分眼测验";
+"report.button.back" = "返回全屏视力表";
+
+"report.level.excellent" = "视力优秀";
+"report.headline.excellent" = "双眼/单眼辨识清晰度超越标准线（5.0），远视力表现出色。";
+"report.tip.excellent" = "维持良好用眼距离与户外日照习惯，建议每半年复测一次档案。";
+"report.level.normal" = "标准正常";
+"report.headline.normal" = "达到国家标准对数视力 5.0（1.0），中心视敏度处于健康区间。";
+"report.tip.normal" = "日常观影保持屏幕对角线 2.5 倍左右视距即可有效减缓视疲劳。";
+"report.level.mild" = "轻度波动";
+"report.headline.mild" = "视力位于 4.8~4.9 区间，可能伴随轻微视疲劳或低度屈光变化。";
+"report.tip.mild" = "可让双眼充分休息一晚后于光线明亮环境下复测对比。";
+"report.level.attention" = "建议关注";
+"report.headline.attention" = "低于 4.8 正常区间，建议近期前往正规视光机构做综合验光检查。";
+"report.tip.attention" = "如平时佩戴眼镜，建议同时完成戴镜与裸眼对比检测。";
+"report.level.checkup" = "建议验光复查";
+"report.headline.checkup" = "当前最低辨识排低于 4.5，存在较明显远视力模糊，建议及时专业验光。";
+"report.tip.checkup" = "本应用为居家自测筛选辅助，精准度数需以眼科散瞳或综合验光仪为准。";
+"report.tip.base_1" = "保持室内柔和均匀照明，避免屏幕反光与暗室眩光对比过强。";
+"report.tip.base_2" = "连续近距离用眼 40 分钟后远眺 20 秒，让睫状肌充分放松。";
+"report.balance.even" = "双眼视力基本均衡（左眼 %.1f / 右眼 %.1f），无明显参差。";
+"report.balance.slight" = "双眼存在轻微差异（左眼 %.1f / 右眼 %.1f），属常见波动范围。";
+"report.balance.weaker" = "双眼差异较明显（左眼 %.1f / 右眼 %.1f，%@偏弱），注意避免侧卧用眼或单眼过度疲劳。";
+"report.balance.only_left" = "本次仅完成左眼记录（%.1f），建议补充右眼检测以评估双眼平衡。";
+"report.balance.only_right" = "本次仅完成右眼记录（%.1f），建议补充左眼检测以评估双眼平衡。";
+"report.balance.none" = "尚未录入单眼或双眼测量结果。";
+
+/* 屏幕与视距校准 */
+"calibration.header.title" = "屏幕尺寸与视距物理校准";
+"calibration.header.subtitle" = "根据 GB/T 11533-2011 对数视力表视角公式（5.0 排对应 1 分视角），结合电视实际物理高度与观看距离动态换算视标真实尺寸。";
+"calibration.size.title" = "选择电视屏幕尺寸";
+"calibration.size.current" = "当前：%d 英寸 (16:9)";
+"calibration.size.height" = "高 %.0f cm";
+"calibration.distance.title" = "选择人眼与电视之间的观看距离";
+"calibration.distance.current" = "当前：%.1f 米";
+"calibration.distance.tag.living_room" = "客厅推荐";
+"calibration.distance.tag.standard" = "标准距离";
+"calibration.distance.tag.close" = "近距自测";
+"calibration.advisory.too_close" = "当前观看距离过近，5.0 视标像素不足 5 pt，建议退后至 2.5m 以上或使用自适应参考。";
+"calibration.advisory.too_far" = "当前屏幕较小或观看距离过远，大号视标接近画布高度极限，已启用自适应排版。";
+"calibration.ruler.title" = "物理比例校准参考（可用标准银行卡短边 54mm 贴屏比对）";
+"calibration.ruler.caption" = "50 mm 屏幕实体参考线段";
+"calibration.ruler.points" = "对应逻辑像素约 %.1f pt";
+"calibration.sample.40" = "4.0 (0.1) E 字大小";
+"calibration.sample.50" = "5.0 (1.0) E 字大小";
+"calibration.sample.value" = "%.1f mm (%.1f pt)";
+
+/* 历史档案 */
+"history.title" = "视力检测历史档案";
+"history.subtitle" = "记录保存在本机，便于追踪不同时期双眼视力变化与屏幕环境";
+"history.clear" = "清空记录";
+"history.empty.title" = "暂无视力检测记录";
+"history.empty.desc" = "在「视力表」中完成选排或分眼互动测验后，评估档案将自动保存至此。";
+"history.meta_format" = "%@ · %d\" 电视 · 视距 %.1fm";
+
+/* 设置与反馈 */
+"settings.title" = "应用设置";
+"settings.section.desktop" = "桌面图标与 Top Shelf";
+"settings.section.contact" = "联系反馈";
+"settings.section.about" = "关于与说明";
+"settings.desktop.title" = "桌面图标与 Top Shelf 外观";
+"settings.desktop.subtitle" = "支持实时更换 Apple TV 桌面应用图标与主屏幕顶部 Top Shelf 展示封面，配置通过本机安全通道同步到桌面扩展。";
+"settings.desktop.icon.title" = "选择桌面图标";
+"settings.desktop.icon.current" = "当前图标：%@";
+"settings.desktop.icon.default_name" = "默认主图标";
+"settings.desktop.icon.default_subtitle" = "应用默认立体视觉图标";
+"settings.desktop.icon.neon_title" = "流光幻彩玻璃";
+"settings.desktop.icon.neon_subtitle" = "紫蓝渐变立体流光质感";
+"settings.desktop.topshelf.title" = "选择 Top Shelf 展示图";
+"settings.desktop.topshelf.subtitle" = "自定义 Apple TV 主屏幕顶部推荐栏卡片样式与封面";
+"settings.contact.title" = "联系与支持反馈";
+"settings.contact.subtitle" = "如果您在使用过程中遇到电视尺寸校准疑问或功能建议，欢迎通过下方官方 Telegram 渠道联系我们。";
+"settings.contact.telegram_title" = "官方 Telegram 支持与反馈";
+"settings.contact.telegram_hint" = "扫码或搜索加入反馈频道，反馈视力表屏幕适配与功能建议";
+"settings.contact.qr_caption" = "手机扫码加入交流反馈";
+"settings.contact.notice" = "请使用手机扫描右侧二维码或在 Telegram 搜索 %@";
+"settings.about.title" = "关于 %@";
+"settings.about.version" = "应用版本";
+"settings.about.standard" = "视力表标准";
+"settings.about.standard_value" = "GB/T 11533-2011 对数视力表（5 分记录）";
+"settings.about.framework" = "检测框架";
+"settings.about.disclaimer_title" = "健康与使用说明";
+"settings.about.disclaimer_body" = "本应用通过物理屏幕尺寸与人眼视距换算标准 E 字视标尺寸，旨在帮助家庭成员在电视大屏上进行便捷的日常视力自查与变化记录。检测结果受环境照度、屏幕实际缩放比例及坐姿波动影响，仅供健康筛查参考，不能替代专业眼科医疗机构诊断。";

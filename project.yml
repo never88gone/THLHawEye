@@ -4,6 +4,10 @@ options:
   deploymentTarget:
     tvOS: "17.0"
   createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+  knownRegions:
+    - zh-Hans
+    - en
 
 settings:
   base:

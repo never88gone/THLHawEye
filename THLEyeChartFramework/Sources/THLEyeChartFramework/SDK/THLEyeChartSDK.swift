@@ -5,28 +5,36 @@ public struct THLEyeChartConfiguration {
     public var appDisplayName: String
     public var urlScheme: String
     public var keychainSharedSuffix: String
-    public var telegramTitle: String
+    public var customTelegramTitle: String?
     public var telegramHandle: String
-    public var telegramHint: String
+    public var customTelegramHint: String?
     public var versionLabel: String
     public var onFeedbackCardTriggered: (@MainActor () -> Void)?
+
+    public var telegramTitle: String {
+        customTelegramTitle ?? EyeChartL10n.tr("settings.contact.telegram_title")
+    }
+
+    public var telegramHint: String {
+        customTelegramHint ?? EyeChartL10n.tr("settings.contact.telegram_hint")
+    }
 
     public init(
         appDisplayName: String = "THLHawEye",
         urlScheme: String = "thlredhaw",
         keychainSharedSuffix: String = "com.never88gone.thlredhaw.topshelf.shared",
-        telegramTitle: String = "官方 Telegram 支持与反馈",
+        telegramTitle: String? = nil,
         telegramHandle: String = "@TANGHULUTVOS",
-        telegramHint: String = "扫码或搜索加入反馈频道，反馈视力表屏幕适配与功能建议",
+        telegramHint: String? = nil,
         versionLabel: String = "1.0.0",
         onFeedbackCardTriggered: (@MainActor () -> Void)? = nil
     ) {
         self.appDisplayName = appDisplayName
         self.urlScheme = urlScheme
         self.keychainSharedSuffix = keychainSharedSuffix
-        self.telegramTitle = telegramTitle
+        self.customTelegramTitle = telegramTitle
         self.telegramHandle = telegramHandle
-        self.telegramHint = telegramHint
+        self.customTelegramHint = telegramHint
         self.versionLabel = versionLabel
         self.onFeedbackCardTriggered = onFeedbackCardTriggered
     }

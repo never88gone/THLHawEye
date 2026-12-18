@@ -21,17 +21,17 @@ struct EyeChartCalibrationView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 24) {
                 headerCard
-                    .padding(.top, 64)
+                    .padding(.top, 76)
 
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Text("选择电视屏幕尺寸")
+                        Text(EyeChartL10n.tr("calibration.size.title"))
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
                         Spacer()
-                        Text("当前：\(Int(store.tvSizeInches)) 英寸 (16:9)")
+                        Text(EyeChartL10n.format("calibration.size.current", Int(store.tvSizeInches)))
                             .font(.headline)
                             .foregroundStyle(EyeChartTheme.primaryHover)
                     }
@@ -50,7 +50,7 @@ struct EyeChartCalibrationView: View {
                                     Text("\(Int(size))\"")
                                         .font(.title3.weight(.bold))
                                         .foregroundStyle(EyeChartTheme.textPrimary)
-                                    Text(String(format: "高 %.0f cm", EyeChartCalibrationEngine.physicalScreenHeightMm(diagonalInches: size) / 10.0))
+                                    Text(EyeChartL10n.format("calibration.size.height", EyeChartCalibrationEngine.physicalScreenHeightMm(diagonalInches: size) / 10.0))
                                         .font(.caption)
                                         .foregroundStyle(EyeChartTheme.textSecondary)
                                 }
@@ -72,11 +72,11 @@ struct EyeChartCalibrationView: View {
 
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Text("选择人眼与电视之间的观看距离")
+                        Text(EyeChartL10n.tr("calibration.distance.title"))
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
                         Spacer()
-                        Text(String(format: "当前：%.1f 米", store.viewingDistanceMeters))
+                        Text(EyeChartL10n.format("calibration.distance.current", store.viewingDistanceMeters))
                             .font(.headline)
                             .foregroundStyle(EyeChartTheme.primaryHover)
                     }
@@ -85,6 +85,9 @@ struct EyeChartCalibrationView: View {
                         ForEach(EyeChartCalibrationEngine.commonDistancesMeters, id: \.self) { distance in
                             let selected = abs(store.viewingDistanceMeters - distance) < 0.05
                             let isFirst = EyeChartCalibrationEngine.commonDistancesMeters.first == distance
+                            let tagKey = distance == 3.0
+                                ? "calibration.distance.tag.living_room"
+                                : (distance >= 5.0 ? "calibration.distance.tag.standard" : "calibration.distance.tag.close")
                             Button {
                                 store.viewingDistanceMeters = distance
                             } label: {
@@ -92,7 +95,7 @@ struct EyeChartCalibrationView: View {
                                     Text(String(format: "%.1f m", distance))
                                         .font(.title3.weight(.bold))
                                         .foregroundStyle(EyeChartTheme.textPrimary)
-                                    Text(distance == 3.0 ? "客厅推荐" : (distance >= 5.0 ? "标准距离" : "近距自测"))
+                                    Text(EyeChartL10n.tr(tagKey))
                                         .font(.caption2)
                                         .foregroundStyle(EyeChartTheme.textSecondary)
                                 }
@@ -150,10 +153,10 @@ struct EyeChartCalibrationView: View {
                 )
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("屏幕尺寸与视距物理校准")
+                Text(EyeChartL10n.tr("calibration.header.title"))
                     .font(.title2.weight(.bold))
                     .foregroundStyle(EyeChartTheme.textPrimary)
-                Text("根据 GB/T 11533-2011 对数视力表视角公式（5.0 排对应 1 分视角），结合电视实际物理高度与观看距离动态换算视标真实尺寸。")
+                Text(EyeChartL10n.tr("calibration.header.subtitle"))
                     .font(.callout)
                     .foregroundStyle(EyeChartTheme.textSecondary)
             }
@@ -187,13 +190,13 @@ struct EyeChartCalibrationView: View {
         )
 
         return VStack(alignment: .leading, spacing: 18) {
-            Text("物理比例校准参考（可用标准银行卡短边 54mm 贴屏比对）")
+            Text(EyeChartL10n.tr("calibration.ruler.title"))
                 .font(.headline)
                 .foregroundStyle(EyeChartTheme.textPrimary)
 
             HStack(spacing: 28) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("50 mm 屏幕实体参考线段")
+                    Text(EyeChartL10n.tr("calibration.ruler.caption"))
                         .font(.caption)
                         .foregroundStyle(EyeChartTheme.textSecondary)
 
@@ -209,7 +212,7 @@ struct EyeChartCalibrationView: View {
                             .frame(width: 3, height: 22)
                     }
 
-                    Text(String(format: "对应逻辑像素约 %.1f pt", ruler50MmPoints))
+                    Text(EyeChartL10n.format("calibration.ruler.points", ruler50MmPoints))
                         .font(.caption2)
                         .foregroundStyle(EyeChartTheme.textSecondary)
                 }
@@ -218,19 +221,19 @@ struct EyeChartCalibrationView: View {
 
                 HStack(spacing: 24) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("4.0 (0.1) E 字大小")
+                        Text(EyeChartL10n.tr("calibration.sample.40"))
                             .font(.caption)
                             .foregroundStyle(EyeChartTheme.textSecondary)
-                        Text(String(format: "%.1f mm (%.1f pt)", mm40, pt40))
+                        Text(EyeChartL10n.format("calibration.sample.value", mm40, pt40))
                             .font(.callout.weight(.semibold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("5.0 (1.0) E 字大小")
+                        Text(EyeChartL10n.tr("calibration.sample.50"))
                             .font(.caption)
                             .foregroundStyle(EyeChartTheme.textSecondary)
-                        Text(String(format: "%.1f mm (%.1f pt)", mm50, pt50))
+                        Text(EyeChartL10n.format("calibration.sample.value", mm50, pt50))
                             .font(.callout.weight(.semibold))
                             .foregroundStyle(EyeChartTheme.primaryHover)
                     }
