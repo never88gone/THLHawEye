@@ -81,7 +81,6 @@ jobs:
       - name: 归档并导出 tvOS 安装包
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-          SOURCE_SIGNING_CONFIG: ${{ secrets.SOURCE_SIGNING_CONFIG }}
         run: |
           TZ="Asia/Shanghai" BUILD_TIMESTAMP=$(date +%Y%m%d%H%M%S)
           export BUILD_NUMBER="$BUILD_TIMESTAMP"
