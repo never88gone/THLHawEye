@@ -30,6 +30,9 @@ targets:
       - path: THLHawEye/Assets.xcassets
     entitlements:
       path: THLHawEye/App/THLHawEye.entitlements
+      properties:
+        keychain-access-groups:
+          - "$(AppIdentifierPrefix)com.never88gone.thlredhaw.topshelf.shared"
     settings:
       base:
         INFOPLIST_FILE: THLHawEye/App/Info.plist
@@ -98,6 +101,9 @@ targets:
           - THLHawEyeTopShelf.entitlements
     entitlements:
       path: THLHawEyeTopShelf/THLHawEyeTopShelf.entitlements
+      properties:
+        keychain-access-groups:
+          - "$(AppIdentifierPrefix)com.never88gone.thlredhaw.topshelf.shared"
     dependencies:
       - sdk: Foundation.framework
       - sdk: TVServices.framework
