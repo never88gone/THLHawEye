@@ -1,0 +1,17 @@
+platform("appletvos")
+app_identifier("com.never88gone.thlredhaw")
+
+screenshots_path("./fastlane/screenshots")
+metadata_path("./fastlane/metadata")
+
+overwrite_screenshots(true)
+force(true)
+automatic_release(false)
+run_precheck_before_submit(false)
+app_rating_config_path("./fastlane/rating_config.json")
+
+submission_information({
+  add_id_info_uses_idfa: false,
+  export_compliance_uses_encryption: false,
+  export_compliance_encryption_updated: false
+})

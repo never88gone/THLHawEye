@@ -1,0 +1,8 @@
+THLHawEye is a standalone Apple TV full-screen standard logarithmic eye chart and distance calibration utility.
+
+Review Instructions:
+1. No account login or credentials are required. All features operate completely offline on Apple TV.
+2. Launch the app to view the full-screen dual-column E chart (4.0 - 5.3). Use the Siri Remote to highlight any row to record Left (L) / Right (R) eye results, or select "Guided Exam" ("分眼测验") in the top-right floating bar for step-by-step monocular testing.
+3. Press Left from the left edge or press the Menu button to reveal the collapsible left navigation drawer ("Eye Chart", "Calibration", "History", "Settings").
+4. In "Calibration", select TV diagonal size and viewing distance; a 50mm reference ruler is provided for physical verification.
+5. Medical Disclaimer: The app clearly states in both UI ("About & Info" / "关于与说明") and App Store description that results are for home reference screening only and do not substitute clinical optometry.

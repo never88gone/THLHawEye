@@ -1,0 +1,13 @@
+THLHawEye brings a calibrated full-screen standard logarithmic visual acuity chart directly to your Apple TV living room display.
+
+KEY FEATURES
+• Full-Screen Dual-Column Chart: Displays all 14 rows from 4.0 (0.1 / 20/200) through 5.3 (2.0 / 20/10) across your full 4K/1080p TV canvas using crisp 5x5 geometric Tumbling E optotypes.
+• Physical TV & Distance Calibration: Computes physical millimeter and logical point optotype dimensions using logarithmic visual angle formulas (1 arcminute gap at 5.0 / 20/20) tailored to your TV diagonal size (32" to 120") and viewing distance (1.5m to 5.0m).
+• 50mm Physical Verification Ruler: Built-in 50mm on-screen reference ruler lets you hold a standard 54mm bank card edge against your TV to verify accurate physical scaling.
+• Guided Monocular Exam: Step-by-step left and right eye cover prompts with Siri Remote direction selection, automatic difficulty progression, and binocular disparity summary.
+• Local History & Eye Care Tips: Tracks screening trends locally on your Apple TV with one-click clear control.
+• Custom App Icons & Top Shelf: Personalize Apple TV Home Screen icons and Top Shelf artwork via THLTVTopShelf. Supports Simplified Chinese and English.
+
+PRIVACY & DISCLAIMER
+• 100% Offline Storage: No account required. No personal, biometric, camera, or health data ever leaves your Apple TV.
+• Health Disclaimer: Results depend on room lighting, posture, and actual display scaling. THLHawEye is intended for convenient home vision self-screening and reference only and does not replace professional clinical optometry or ophthalmology diagnosis.

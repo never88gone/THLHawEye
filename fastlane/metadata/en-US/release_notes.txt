@@ -1,0 +1,5 @@
+Initial 1.0.0 release:
+• Full-screen dual-column standard logarithmic eye chart (4.0 ~ 5.3 / 20/200 ~ 20/10)
+• TV size (32"-120") and viewing distance (1.5m-5.0m) optotype calibration with 50mm verification ruler
+• Guided monocular interactive vision test, assessment report, and local history
+• Bilingual support (English & Simplified Chinese) and customizable Apple TV Top Shelf & app icons

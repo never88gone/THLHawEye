@@ -1,0 +1,143 @@
+ENV["LC_ALL"] ||= "en_US.UTF-8"
+ENV["LANG"] ||= "en_US.UTF-8"
+
+default_platform(:tvos)
+
+platform :tvos do
+  private_lane :setup_api_key do
+    key_id = ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"] || ENV["APP_STORE_CONNECT_KEY_ID"]
+    issuer_id = ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"] || ENV["APP_STORE_CONNECT_ISSUER_ID"]
+    key_content = ENV["APP_STORE_CONNECT_API_KEY_KEY"] || ENV["APP_STORE_CONNECT_PRIVATE_KEY"]
+    key_path = ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"]
+
+    if key_id && issuer_id && (key_content || (key_path && File.exist?(key_path)))
+      if key_content
+        is_b64 = !key_content.include?("BEGIN PRIVATE KEY")
+        app_store_connect_api_key(
+          key_id: key_id,
+          issuer_id: issuer_id,
+          key_content: key_content,
+          is_key_content_base64: is_b64,
+          in_house: false
+        )
+      else
+        app_store_connect_api_key(
+          key_id: key_id,
+          issuer_id: issuer_id,
+          key_filepath: key_path,
+          in_house: false
+        )
+      end
+    else
+      nil
+    end
+  end
+
+  desc "自动运行 UI 测试并采集 App Store 中英文 4K 无透明通道截图 (3840x2160)"
+  lane :generate_screenshots do |options|
+    destination = options[:destination] || "platform=tvOS Simulator,name=Apple TV 4K (3rd generation)"
+    root_dir = File.expand_path("..", __dir__)
+    sh("cd '#{root_dir}' && xcodegen generate && pod install --no-repo-update")
+    sh("cd '#{root_dir}' && xcodebuild test -workspace THLHawEye.xcworkspace -scheme THLHawEye -destination '#{destination}' -derivedDataPath build/sim-derived CODE_SIGN_IDENTITY='-' PROVISIONING_PROFILE_SPECIFIER='' -only-testing:THLHawEyeUITests/THLHawEyeUITests/test03_CaptureAppStoreScreenshots")
+    sh("python3 -c \"from pathlib import Path; from PIL import Image; [Image.open(p).convert('RGB').save(p, 'PNG', optimize=True) for p in Path('#{root_dir}/fastlane/screenshots').rglob('*.png')]\"")
+    UI.success("中英文 App Store 4K 无 Alpha 截图已生成至 fastlane/screenshots/{zh-Hans,en-US}")
+  end
+
+  desc "配置 tvOS App Store 签名并打包 IPA"
+  lane :build_ipa do |options|
+    root_dir = File.expand_path("..", __dir__)
+    export_method = options[:export_method] || "app-store"
+    main_profile = options[:main_profile] || "thlredhaw_tvOS_dis"
+    topshelf_profile = options[:topshelf_profile] || "thlredhaw_topshelf_tvOS_dis"
+
+    beijing_build = options[:build_number] || Time.now.getlocal("+08:00").strftime("%Y%m%d%H%M%S")
+    UI.message("Using Build Number: #{beijing_build}")
+
+    sh("cd '#{root_dir}' && xcodegen generate && pod install --no-repo-update")
+
+    output_dir = File.join(root_dir, "build/ipa")
+    FileUtils.mkdir_p(output_dir)
+
+    export_plist = File.join(root_dir, "ExportOptions_thlredhaw.plist")
+
+    gym(
+      workspace: File.join(root_dir, "THLHawEye.xcworkspace"),
+      scheme: "THLHawEye",
+      configuration: "Release",
+      destination: "generic/platform=tvOS",
+      clean: true,
+      export_method: export_method,
+      xcargs: "CURRENT_PROJECT_VERSION=#{beijing_build}",
+      export_options: File.exist?(export_plist) ? export_plist : {
+        method: export_method,
+        teamID: "876385K952",
+        signingStyle: "manual",
+        provisioningProfiles: {
+          "com.never88gone.thlredhaw" => main_profile,
+          "com.never88gone.thlredhaw.topshelf" => topshelf_profile
+        }
+      },
+      output_directory: output_dir,
+      output_name: "THLHawEye.ipa",
+      disable_xcpretty: false
+    )
+    UI.success("IPA packaged at #{output_dir}/THLHawEye.ipa")
+  end
+
+  desc "仅同步 App Store 元数据（描述、关键词、分级、隐私网址、审核备注）"
+  lane :upload_metadata do
+    api_key = setup_api_key
+    deliver(
+      api_key: api_key,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_metadata: false
+    )
+  end
+
+  desc "上传中英文 App Store 4K tvOS 屏幕快照"
+  lane :upload_screenshots do
+    root_dir = File.expand_path("..", __dir__)
+    sh("ruby '#{File.join(root_dir, 'fastlane/scripts/upload_tvos_screenshots.rb')}'")
+  end
+
+  desc "构建并上传至 TestFlight"
+  lane :beta do |options|
+    api_key = setup_api_key
+    build_ipa(options)
+    ipa_path = File.expand_path("../build/ipa/THLHawEye.ipa", __dir__)
+
+    if api_key
+      upload_to_testflight(
+        api_key: api_key,
+        app_identifier: "com.never88gone.thlredhaw",
+        app_platform: "appletvos",
+        skip_waiting_for_build_processing: true,
+        uses_non_exempt_encryption: false,
+        ipa: ipa_path
+      )
+    else
+      UI.important("No App Store Connect API Key detected; IPA built at #{ipa_path}")
+    end
+  end
+
+  desc "构建并准备 App Store 提审（上传 IPA、元数据与截图，不自动提交审核）"
+  lane :prepare_release do |options|
+    api_key = setup_api_key
+    build_ipa(options)
+    ipa_path = File.expand_path("../build/ipa/THLHawEye.ipa", __dir__)
+
+    if api_key
+      deliver(
+        api_key: api_key,
+        ipa: ipa_path,
+        skip_screenshots: true,
+        skip_metadata: false,
+        submit_for_review: false
+      )
+      upload_screenshots
+    else
+      UI.important("No App Store Connect API Key detected; IPA built at #{ipa_path}")
+    end
+  end
+end

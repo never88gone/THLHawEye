@@ -1,9 +1,17 @@
 import XCTest
+import UIKit
 
 final class THLHawEyeUITests: XCTestCase {
     private let app = XCUIApplication(bundleIdentifier: "com.never88gone.thlredhaw")
     private let remote = XCUIRemote.shared
     private let screenshotDir = "/Users/never88gone/.gemini/antigravity/brain/de8c8650-5075-4b8e-aa62-3ae5686a938e/screenshots"
+
+    private var repoFastlaneScreenshotsDir: URL {
+        URL(fileURLWithPath: #file)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("fastlane/screenshots", isDirectory: true)
+    }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -26,7 +34,6 @@ final class THLHawEyeUITests: XCTestCase {
         XCTAssertLessThan(collapsedIcon.frame.minY, 80, "图标指示器应在左上角")
         saveScreenshot(name: "eyechart_v3_zh_fullscreen")
 
-        // 1. 测试选排生成报告
         let row52 = app.buttons["eyechart.row.5.2"]
         moveFocus(to: row52, directions: [.down, .right])
         remote.press(.select)
@@ -47,7 +54,6 @@ final class THLHawEyeUITests: XCTestCase {
         remote.press(.menu)
         XCTAssertTrue(guidedBtn.waitForExistence(timeout: 6))
 
-        // 2. 唤出窄侧栏截屏并切到设置
         openSidebarAndSelect(identifier: "nav.settings", captureSidebarName: "eyechart_v3_zh_narrow_sidebar")
         let contactSection = app.buttons["eyechart.settings.section.contact"]
         XCTAssertTrue(contactSection.waitForExistence(timeout: 8))
@@ -75,6 +81,99 @@ final class THLHawEyeUITests: XCTestCase {
         remote.press(.select)
         XCTAssertTrue(app.buttons["eyechart.settings.telegramCard"].waitForExistence(timeout: 6))
         saveScreenshot(name: "eyechart_v3_en_settings")
+    }
+
+    func test03_CaptureAppStoreScreenshots() throws {
+        try captureLocaleScreenshots(
+            appleLanguages: "(zh-Hans)",
+            locale: "zh_CN",
+            fastlaneFolder: "zh-Hans"
+        )
+        try captureLocaleScreenshots(
+            appleLanguages: "(en)",
+            locale: "en_US",
+            fastlaneFolder: "en-US"
+        )
+    }
+
+    private func captureLocaleScreenshots(
+        appleLanguages: String,
+        locale: String,
+        fastlaneFolder: String
+    ) throws {
+        let outDir = repoFastlaneScreenshotsDir.appendingPathComponent(fastlaneFolder, isDirectory: true)
+        try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", appleLanguages, "-AppleLocale", locale]
+        app.launch()
+
+        let guidedBtn = app.buttons["eyechart.test.startGuidedButton"]
+        XCTAssertTrue(guidedBtn.waitForExistence(timeout: 15))
+        sleep(1)
+
+        // 01: 全屏双栏标准视力表
+        saveOpaqueAppStoreScreenshot(to: outDir.appendingPathComponent("01_fullscreen_chart.png"))
+
+        // 02: 从 4.0 右移到右栏 4.7，再上移直接聚焦右上角浮丸中的「分眼测验」按钮
+        remote.press(.right)
+        usleep(260_000)
+        remote.press(.up)
+        usleep(260_000)
+        moveFocus(to: guidedBtn, directions: [.up, .right, .left], maxPerDir: 3)
+        XCTAssertTrue(guidedBtn.hasFocus, "应聚焦分眼测验按钮")
+        remote.press(.select)
+        let confirmLeft = app.buttons["eyechart.guided.confirmOcclusion.left"]
+        XCTAssertTrue(confirmLeft.waitForExistence(timeout: 8))
+        sleep(1)
+        saveOpaqueAppStoreScreenshot(to: outDir.appendingPathComponent("02_guided_occlusion.png"))
+
+        // 03: 分眼互动辨识页
+        moveFocus(to: confirmLeft, directions: [.left, .down, .up])
+        remote.press(.select)
+        let answerRight = app.buttons["eyechart.guided.answer.right"]
+        XCTAssertTrue(answerRight.waitForExistence(timeout: 8))
+        sleep(1)
+        saveOpaqueAppStoreScreenshot(to: outDir.appendingPathComponent("03_interactive_test.png"))
+
+        // 返回首页选 5.0 (左眼) + 5.1 (右眼) 生成专业报告截图
+        remote.press(.menu)
+        XCTAssertTrue(guidedBtn.waitForExistence(timeout: 8))
+
+        let row50 = app.buttons["eyechart.row.5.0"]
+        moveFocus(to: row50, directions: [.down, .right], maxPerDir: 6)
+        XCTAssertTrue(row50.hasFocus, "应聚焦 5.0 排")
+        remote.press(.select)
+        let row51 = app.buttons["eyechart.row.5.1"]
+        moveFocus(to: row51, directions: [.down], maxPerDir: 3)
+        XCTAssertTrue(row51.hasFocus, "应聚焦 5.1 排")
+        remote.press(.select)
+
+        let reportBtn = app.buttons["eyechart.test.viewReportButton"]
+        XCTAssertTrue(reportBtn.waitForExistence(timeout: 6))
+        for _ in 0..<8 {
+            if reportBtn.hasFocus || guidedBtn.hasFocus || app.buttons["eyechart.test.eyeToggle.left"].hasFocus || app.buttons["eyechart.test.eyeToggle.right"].hasFocus {
+                break
+            }
+            remote.press(.up)
+            usleep(250_000)
+        }
+        moveFocus(to: reportBtn, directions: [.right, .left], maxPerDir: 5)
+        XCTAssertTrue(reportBtn.hasFocus, "应聚焦查看报告按钮")
+        remote.press(.select)
+        let reportTitle = app.staticTexts["eyechart.report.title"]
+        XCTAssertTrue(reportTitle.waitForExistence(timeout: 6))
+        sleep(1)
+        saveOpaqueAppStoreScreenshot(to: outDir.appendingPathComponent("04_vision_report.png"))
+
+        // 返回首页切到校准页
+        remote.press(.menu)
+        XCTAssertTrue(guidedBtn.waitForExistence(timeout: 8))
+        openSidebarAndSelect(identifier: "nav.calibration")
+        let size65Btn = app.buttons["eyechart.calibration.size.65"]
+        XCTAssertTrue(size65Btn.waitForExistence(timeout: 6))
+        sleep(1)
+        saveOpaqueAppStoreScreenshot(to: outDir.appendingPathComponent("05_calibration.png"))
     }
 
     private func openSidebarAndSelect(identifier: String, captureSidebarName: String? = nil) {
@@ -108,5 +207,21 @@ final class THLHawEyeUITests: XCTestCase {
         let shot = XCUIScreen.main.screenshot()
         let url = URL(fileURLWithPath: screenshotDir).appendingPathComponent("\(name).png")
         try? shot.pngRepresentation.write(to: url)
+    }
+
+    private func saveOpaqueAppStoreScreenshot(to url: URL) {
+        let shot = XCUIScreen.main.screenshot()
+        let image = shot.image
+        let targetSize = CGSize(width: 3840, height: 2160)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1.0
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
+        let rendered = renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        }
+        if let data = rendered.pngData() {
+            try? data.write(to: url)
+        }
     }
 }
