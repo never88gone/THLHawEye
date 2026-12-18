@@ -21,9 +21,17 @@ struct EyeChartSettingsView: View {
             }
         }
 
+        var subtitle: String {
+            switch self {
+            case .desktop: return EyeChartL10n.tr("settings.section.desktop.subtitle")
+            case .contact: return EyeChartL10n.tr("settings.section.contact.subtitle")
+            case .about: return EyeChartL10n.tr("settings.section.about.subtitle")
+            }
+        }
+
         var iconName: String {
             switch self {
-            case .desktop: return "app.badge"
+            case .desktop: return "app.badge.fill"
             case .contact: return "paperplane.fill"
             case .about: return "info.circle.fill"
             }
@@ -33,8 +41,10 @@ struct EyeChartSettingsView: View {
     @State private var selectedSection: SettingsSection = .desktop
     @FocusState private var focusedSection: SettingsSection?
     @State private var currentIconName: String? = UIApplication.shared.alternateIconName
+    @State private var activeSelection: THLTVTopShelfSelection?
     @State private var showingAppIconPicker = false
     @State private var showingTopShelfPicker = false
+    @State private var statusBannerText: String?
     @State private var feedbackNotice: String?
 
     private var config: THLEyeChartConfiguration {
@@ -71,6 +81,13 @@ struct EyeChartSettingsView: View {
         return options
     }
 
+    private var currentIconOption: THLTVAppIconOption {
+        if let matched = appIconOptions.first(where: { $0.alternateIconName == currentIconName }) {
+            return matched
+        }
+        return appIconOptions[0]
+    }
+
     private var topShelfConfig: THLTVTopShelfConfiguration {
         let accent = UIColor(EyeChartTheme.primary).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
         let bg = UIColor(EyeChartTheme.background).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
@@ -89,66 +106,112 @@ struct EyeChartSettingsView: View {
             accentColor: accent,
             accentTextColor: .white,
             borderColor: border,
-            badgeBackgroundColor: accent.withAlphaComponent(0.16),
-            badgeTextColor: accent
+            focusedBorderColor: UIColor.white.withAlphaComponent(0.92),
+            badgeBackgroundColor: accent.withAlphaComponent(0.18),
+            badgeTextColor: .white,
+            buttonBackgroundColor: accent,
+            buttonFocusedBackgroundColor: .white,
+            buttonTextColor: .white,
+            buttonFocusedTextColor: UIColor(red: 0.06, green: 0.08, blue: 0.12, alpha: 1.0),
+            secondaryButtonBackgroundColor: focusedBg,
+            secondaryButtonFocusedBackgroundColor: .white,
+            chipBackgroundColor: cardBg,
+            chipSelectedBackgroundColor: accent.withAlphaComponent(0.22),
+            chipFocusedBackgroundColor: .white,
+            chipFocusedTextColor: UIColor(red: 0.06, green: 0.08, blue: 0.12, alpha: 1.0),
+            shadowColor: UIColor.black.withAlphaComponent(0.58),
+            previewContainerBackgroundColor: secondaryBg,
+            previewScreenBackgroundColor: bg,
+            dividerColor: border,
+            toastBackgroundColor: UIColor(red: 0.12, green: 0.28, blue: 0.20, alpha: 0.96)
         )
 
         return THLTVTopShelfConfiguration(
             keychainAccessGroup: keychainAccessGroup,
             appDisplayName: config.appDisplayName,
             urlScheme: config.urlScheme,
+            pageTitle: EyeChartL10n.tr("settings.desktop.topshelf.picker_title"),
+            pageSubtitle: EyeChartL10n.tr("settings.desktop.topshelf.picker_subtitle"),
+            appIconPageTitle: EyeChartL10n.tr("settings.desktop.topshelf.icon_picker_title"),
+            appIconPageSubtitle: EyeChartL10n.tr("settings.desktop.topshelf.icon_picker_subtitle"),
+            defaultSectionTitle: config.appDisplayName,
+            defaultStyle: .carousel,
             theme: theme,
             originalTopShelfPreviewImageName: "OriginalTopShelfPreview",
+            includeBuiltInPresets: true,
             appIconOptions: appIconOptions,
+            onSelectionSaved: { saved in
+                activeSelection = saved
+                if saved.style == .appOriginal {
+                    statusBannerText = EyeChartL10n.tr("settings.desktop.topshelf.saved_original")
+                } else if let title = saved.selectedItems.first?.title {
+                    statusBannerText = EyeChartL10n.format("settings.desktop.topshelf.saved_item", title)
+                } else {
+                    statusBannerText = EyeChartL10n.format("settings.desktop.topshelf.saved_style", saved.style.displayName)
+                }
+            },
             onAppIconChanged: { option in
                 currentIconName = option.alternateIconName
+                statusBannerText = EyeChartL10n.format("settings.desktop.icon.saved_notice", option.title)
             }
         )
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 28) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(EyeChartL10n.tr("settings.title"))
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(EyeChartTheme.textPrimary)
-                    .padding(.top, 56)
-                    .padding(.bottom, 8)
+        HStack(alignment: .top, spacing: 32) {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(EyeChartL10n.tr("settings.title"))
+                        .font(.system(size: 30, weight: .black, design: .rounded))
+                        .foregroundStyle(EyeChartTheme.textPrimary)
+                    Text(EyeChartL10n.tr("settings.subtitle"))
+                        .font(.caption)
+                        .foregroundStyle(EyeChartTheme.textSecondary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 6)
 
-                ForEach(SettingsSection.allCases) { section in
-                    let isSelected = selectedSection == section
-                    Button {
-                        selectedSection = section
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: section.iconName)
-                                .font(.headline)
-                                .foregroundStyle(isSelected ? EyeChartTheme.primary : EyeChartTheme.textSecondary)
-                                .frame(width: 24)
-                            Text(section.title)
-                                .font(.headline)
-                                .foregroundStyle(EyeChartTheme.textPrimary)
-                            Spacer()
+                VStack(spacing: 10) {
+                    ForEach(SettingsSection.allCases) { section in
+                        let isSelected = (selectedSection == section)
+                        let isFocused = (focusedSection == section)
+                        SettingsSectionNavButton(
+                            title: section.title,
+                            subtitle: section.subtitle,
+                            iconName: section.iconName,
+                            isSelected: isSelected,
+                            isFocused: isFocused
+                        ) {
+                            selectedSection = section
+                            focusedSection = section
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
+                        .focused($focusedSection, equals: section)
+                        .accessibilityIdentifier("eyechart.settings.section.\(section.rawValue)")
                     }
-                    .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 16, isSelected: isSelected))
-                    .focusEffectDisabled()
-                    .focused($focusedSection, equals: section)
-                    .accessibilityIdentifier("eyechart.settings.section.\(section.rawValue)")
-                    .onMoveCommand { direction in
-                        if direction == .left {
-                            onRequestFocusSidebar()
-                        }
+                }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(EyeChartTheme.surfaceElevated.opacity(0.95))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 1.2)
+                )
+                .shadow(color: Color.black.opacity(0.35), radius: 18, y: 8)
+                .focusSection()
+                .onMoveCommand { direction in
+                    if direction == .left {
+                        onRequestFocusSidebar()
                     }
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
             }
-            .frame(width: 340)
+            .frame(width: 356)
+            .padding(.top, 14)
 
-            ScrollView {
+            ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 22) {
                     switch selectedSection {
                     case .desktop:
@@ -159,14 +222,44 @@ struct EyeChartSettingsView: View {
                         aboutPanel
                     }
                 }
-                .padding(.top, 56)
-                .padding(.bottom, 32)
+                .padding(.top, 18)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 48)
+            }
+            .clipShape(Rectangle().inset(by: -36))
+            .id(selectedSection)
+            .focusSection()
+            .onMoveCommand { direction in
+                if direction == .left {
+                    focusedSection = selectedSection
+                }
             }
         }
         .padding(.horizontal, 44)
-        .padding(.vertical, 24)
+        .padding(.bottom, 24)
+        .onAppear {
+            currentIconName = UIApplication.shared.alternateIconName
+            activeSelection = THLTVTopShelfManager.currentSelection(keychainAccessGroup: keychainAccessGroup)
+            if focusedSection == nil {
+                focusedSection = selectedSection
+            }
+        }
+        .onChange(of: focusedSection) { _, newSection in
+            if let newSection {
+                selectedSection = newSection
+            }
+        }
         .onChange(of: focusTrigger) { _, _ in
-            focusedSection = selectedSection
+            DispatchQueue.main.async {
+                focusedSection = selectedSection
+            }
+        }
+        .onExitCommand {
+            if focusedSection == nil {
+                focusedSection = selectedSection
+            } else {
+                onRequestFocusSidebar()
+            }
         }
         .fullScreenCover(isPresented: $showingAppIconPicker) {
             THLTVAppIconPickerView(configuration: topShelfConfig)
@@ -179,110 +272,239 @@ struct EyeChartSettingsView: View {
     }
 
     private var desktopPanel: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text(EyeChartL10n.tr("settings.desktop.title"))
-                .font(.title2.weight(.bold))
-                .foregroundStyle(EyeChartTheme.textPrimary)
-            Text(EyeChartL10n.tr("settings.desktop.subtitle"))
-                .font(.callout)
-                .foregroundStyle(EyeChartTheme.textSecondary)
+        let activeIcon = currentIconOption
+        let topShelfModeText: String = {
+            guard let sel = activeSelection, sel.style != .appOriginal else {
+                return EyeChartL10n.tr("settings.desktop.topshelf.mode_original")
+            }
+            return sel.style.displayName
+        }()
+        let topShelfCoverText: String = {
+            guard let sel = activeSelection, sel.style != .appOriginal else {
+                return EyeChartL10n.tr("settings.desktop.topshelf.cover_original")
+            }
+            return sel.selectedItems.first?.title ?? EyeChartL10n.tr("settings.desktop.topshelf.cover_custom")
+        }()
 
-            Button {
-                showingAppIconPicker = true
-            } label: {
-                HStack(spacing: 18) {
-                    Image(systemName: "square.grid.2x2.fill")
-                        .font(.title2)
-                        .foregroundStyle(EyeChartTheme.primary)
-                    VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: 20) {
+            panelHeader(
+                title: EyeChartL10n.tr("settings.desktop.title"),
+                subtitle: EyeChartL10n.tr("settings.desktop.subtitle")
+            )
+
+            if let banner = statusBannerText {
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.headline)
+                        .foregroundStyle(Color(red: 0.12, green: 0.85, blue: 0.48))
+                    Text(banner)
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(EyeChartTheme.textPrimary)
+                    Spacer()
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color(red: 0.12, green: 0.85, blue: 0.48).opacity(0.14))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Color(red: 0.12, green: 0.85, blue: 0.48).opacity(0.35), lineWidth: 1)
+                )
+            }
+
+            // 桌面图标设置卡
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 5) {
                         Text(EyeChartL10n.tr("settings.desktop.icon.title"))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
-                        Text(EyeChartL10n.format("settings.desktop.icon.current", currentIconName ?? EyeChartL10n.tr("settings.desktop.icon.default_name")))
+                        Text(EyeChartL10n.tr("settings.desktop.icon.desc"))
                             .font(.caption)
                             .foregroundStyle(EyeChartTheme.textSecondary)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(EyeChartTheme.textSecondary)
+                    Text(activeIcon.title)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(EyeChartTheme.primaryHover)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(EyeChartTheme.primary.opacity(0.16)))
                 }
-                .padding(22)
-            }
-            .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 18))
-            .focusEffectDisabled()
-            .accessibilityIdentifier("eyechart.settings.openAppIconPicker")
 
-            Button {
-                showingTopShelfPicker = true
-            } label: {
-                HStack(spacing: 18) {
-                    Image(systemName: "rectangle.3.group.fill")
-                        .font(.title2)
-                        .foregroundStyle(EyeChartTheme.accentWarm)
-                    VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 20) {
+                    currentIconPreviewView(for: activeIcon)
+                        .frame(width: 176, height: 106)
+                        .background(EyeChartTheme.surfaceCard)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                        )
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        metricBadge(
+                            title: EyeChartL10n.tr("settings.desktop.icon.current_badge_label"),
+                            value: activeIcon.title
+                        )
+                        if !activeIcon.subtitle.isEmpty {
+                            Text(activeIcon.subtitle)
+                                .font(.caption)
+                                .foregroundStyle(EyeChartTheme.textSecondary)
+                        }
+                    }
+
+                    Spacer()
+                }
+
+                Button {
+                    showingAppIconPicker = true
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "square.grid.2x2.fill")
+                            .font(.callout.weight(.bold))
+                        Text(EyeChartL10n.tr("settings.desktop.icon.button"))
+                            .font(.callout.weight(.bold))
+                    }
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 13)
+                }
+                .buttonStyle(EyeChartPrimaryButtonStyle(cornerRadius: 14))
+                .focusEffectDisabled()
+                .accessibilityIdentifier("eyechart.settings.openAppIconPicker")
+            }
+            .padding(24)
+            .background(cardSurfaceBackground)
+            .overlay(cardSurfaceBorder)
+
+            // Top Shelf 设置卡
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 5) {
                         Text(EyeChartL10n.tr("settings.desktop.topshelf.title"))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(EyeChartTheme.textPrimary)
-                        Text(EyeChartL10n.tr("settings.desktop.topshelf.subtitle"))
+                        Text(EyeChartL10n.tr("settings.desktop.topshelf.desc"))
                             .font(.caption)
                             .foregroundStyle(EyeChartTheme.textSecondary)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(EyeChartTheme.textSecondary)
+                    Text(topShelfModeText)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(EyeChartTheme.accentWarm)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(EyeChartTheme.accentWarm.opacity(0.16)))
                 }
-                .padding(22)
+
+                HStack(spacing: 16) {
+                    metricBadge(
+                        title: EyeChartL10n.tr("settings.desktop.topshelf.mode_label"),
+                        value: topShelfModeText
+                    )
+                    metricBadge(
+                        title: EyeChartL10n.tr("settings.desktop.topshelf.cover_label"),
+                        value: topShelfCoverText
+                    )
+                    Spacer()
+                }
+
+                HStack(spacing: 16) {
+                    Button {
+                        showingTopShelfPicker = true
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "rectangle.3.group.fill")
+                                .font(.callout.weight(.bold))
+                            Text(EyeChartL10n.tr("settings.desktop.topshelf.button"))
+                                .font(.callout.weight(.bold))
+                        }
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 13)
+                    }
+                    .buttonStyle(EyeChartPrimaryButtonStyle(cornerRadius: 14))
+                    .focusEffectDisabled()
+                    .accessibilityIdentifier("eyechart.settings.openTopShelfPicker")
+
+                    Button {
+                        THLTVTopShelfManager.notifySystemTopShelfChanged()
+                        activeSelection = THLTVTopShelfManager.currentSelection(keychainAccessGroup: keychainAccessGroup)
+                        statusBannerText = EyeChartL10n.tr("settings.desktop.topshelf.refreshed_notice")
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.callout.weight(.semibold))
+                            Text(EyeChartL10n.tr("settings.desktop.topshelf.refresh_button"))
+                                .font(.callout.weight(.semibold))
+                        }
+                        .foregroundStyle(EyeChartTheme.textPrimary)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 13)
+                    }
+                    .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 14))
+                    .focusEffectDisabled()
+                    .accessibilityIdentifier("eyechart.settings.refreshTopShelf")
+                }
             }
-            .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 18))
-            .focusEffectDisabled()
-            .accessibilityIdentifier("eyechart.settings.openTopShelfPicker")
+            .padding(24)
+            .background(cardSurfaceBackground)
+            .overlay(cardSurfaceBorder)
         }
     }
 
     private var contactPanel: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text(EyeChartL10n.tr("settings.contact.title"))
-                .font(.title2.weight(.bold))
-                .foregroundStyle(EyeChartTheme.textPrimary)
-            Text(EyeChartL10n.tr("settings.contact.subtitle"))
-                .font(.callout)
-                .foregroundStyle(EyeChartTheme.textSecondary)
+            panelHeader(
+                title: EyeChartL10n.tr("settings.contact.title"),
+                subtitle: EyeChartL10n.tr("settings.contact.subtitle")
+            )
 
-            HStack(alignment: .top, spacing: 22) {
+            HStack(alignment: .top, spacing: 20) {
                 Button {
                     feedbackNotice = EyeChartL10n.format("settings.contact.notice", config.telegramHandle)
                     config.onFeedbackCardTriggered?()
                 } label: {
-                    HStack(spacing: 18) {
-                        if let tgImage = EyeChartResourceBundle.image(named: "telegram_icon") {
-                            Image(uiImage: tgImage)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 62, height: 62)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        } else {
-                            Image(systemName: "paperplane.circle.fill")
-                                .font(.system(size: 52))
-                                .foregroundStyle(EyeChartTheme.primary)
-                        }
+                    HStack(spacing: 20) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(Color(red: 0.14, green: 0.56, blue: 0.94).opacity(0.16))
+                                .frame(width: 72, height: 72)
 
-                        VStack(alignment: .leading, spacing: 6) {
+                            Image(systemName: "paperplane.fill")
+                                .font(.system(size: 32, weight: .bold))
+                                .foregroundStyle(Color(red: 0.24, green: 0.68, blue: 1.0))
+                        }
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .strokeBorder(Color(red: 0.24, green: 0.68, blue: 1.0).opacity(0.32), lineWidth: 1)
+                        )
+
+                        VStack(alignment: .leading, spacing: 8) {
                             Text(config.telegramTitle)
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(EyeChartTheme.textPrimary)
+
                             Text("Telegram: \(config.telegramHandle)")
-                                .font(.callout.weight(.semibold))
+                                .font(.callout.weight(.bold))
                                 .foregroundStyle(EyeChartTheme.primaryHover)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 5)
+                                .background(Capsule().fill(EyeChartTheme.primary.opacity(0.15)))
+
                             Text(config.telegramHint)
                                 .font(.caption)
                                 .foregroundStyle(EyeChartTheme.textSecondary)
                                 .multilineTextAlignment(.leading)
                         }
-                        Spacer()
+
+                        Spacer(minLength: 8)
                     }
                     .padding(24)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
-                .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 20))
+                .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 22))
                 .focusEffectDisabled()
                 .accessibilityIdentifier("eyechart.settings.telegramCard")
 
@@ -292,66 +514,152 @@ struct EyeChartSettingsView: View {
                             .resizable()
                             .interpolation(.none)
                             .scaledToFit()
-                            .frame(width: 170, height: 170)
+                            .frame(width: 156, height: 156)
                             .padding(12)
                             .background(Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     Text(EyeChartL10n.tr("settings.contact.qr_caption"))
-                        .font(.caption)
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(EyeChartTheme.textSecondary)
                 }
-                .padding(20)
-                .background(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(EyeChartTheme.surfaceElevated)
-                )
+                .padding(22)
+                .background(cardSurfaceBackground)
+                .overlay(cardSurfaceBorder)
             }
 
             if let feedbackNotice {
-                Text(feedbackNotice)
-                    .font(.caption)
-                    .foregroundStyle(EyeChartTheme.primaryHover)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(EyeChartTheme.primary.opacity(0.14))
-                    )
+                HStack(spacing: 10) {
+                    Image(systemName: "info.circle.fill")
+                        .foregroundStyle(EyeChartTheme.primaryHover)
+                    Text(feedbackNotice)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(EyeChartTheme.primaryHover)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(EyeChartTheme.primary.opacity(0.14))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(EyeChartTheme.primary.opacity(0.32), lineWidth: 1)
+                )
             }
         }
     }
 
     private var aboutPanel: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text(EyeChartL10n.format("settings.about.title", config.appDisplayName))
-                .font(.title2.weight(.bold))
-                .foregroundStyle(EyeChartTheme.textPrimary)
-
-            VStack(alignment: .leading, spacing: 12) {
-                infoRow(title: EyeChartL10n.tr("settings.about.version"), value: config.versionLabel)
-                infoRow(title: EyeChartL10n.tr("settings.about.standard"), value: EyeChartL10n.tr("settings.about.standard_value"))
-                infoRow(title: EyeChartL10n.tr("settings.about.framework"), value: "THLEyeChartFramework 0.0.1")
-            }
-            .padding(22)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(EyeChartTheme.surfaceElevated)
+        VStack(alignment: .leading, spacing: 20) {
+            panelHeader(
+                title: EyeChartL10n.format("settings.about.title", config.appDisplayName),
+                subtitle: EyeChartL10n.tr("settings.about.subtitle")
             )
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text(EyeChartL10n.tr("settings.about.disclaimer_title"))
-                    .font(.headline)
-                    .foregroundStyle(EyeChartTheme.textPrimary)
+            VStack(alignment: .leading, spacing: 0) {
+                infoRow(title: EyeChartL10n.tr("settings.about.version"), value: config.versionLabel)
+                rowDivider
+                infoRow(title: EyeChartL10n.tr("settings.about.standard"), value: EyeChartL10n.tr("settings.about.standard_value"))
+                rowDivider
+                infoRow(title: EyeChartL10n.tr("settings.about.framework"), value: "THLEyeChartFramework 0.0.1")
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 10)
+            .background(cardSurfaceBackground)
+            .overlay(cardSurfaceBorder)
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: "heart.text.square.fill")
+                        .font(.title3)
+                        .foregroundStyle(EyeChartTheme.accentWarm)
+                    Text(EyeChartL10n.tr("settings.about.disclaimer_title"))
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(EyeChartTheme.textPrimary)
+                }
+
                 Text(EyeChartL10n.tr("settings.about.disclaimer_body"))
                     .font(.callout)
                     .foregroundStyle(EyeChartTheme.textSecondary)
+                    .lineSpacing(5)
             }
-            .padding(22)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(EyeChartTheme.surfaceElevated)
-            )
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(cardSurfaceBackground)
+            .overlay(cardSurfaceBorder)
+        }
+    }
+
+    private func panelHeader(title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .foregroundStyle(EyeChartTheme.textPrimary)
+            Text(subtitle)
+                .font(.callout)
+                .foregroundStyle(EyeChartTheme.textSecondary)
+        }
+        .padding(.bottom, 2)
+    }
+
+    private var cardSurfaceBackground: some View {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .fill(EyeChartTheme.surfaceElevated.opacity(0.95))
+    }
+
+    private var cardSurfaceBorder: some View {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .strokeBorder(Color.white.opacity(0.09), lineWidth: 1.2)
+    }
+
+    private var rowDivider: some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.07))
+            .frame(height: 1)
+    }
+
+    private func metricBadge(title: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(EyeChartTheme.textSecondary)
+            Text(value)
+                .font(.callout.weight(.bold))
+                .foregroundStyle(EyeChartTheme.textPrimary)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(EyeChartTheme.surfaceCard)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private func currentIconPreviewView(for option: THLTVAppIconOption) -> some View {
+        if let localName = option.previewImageName, !localName.isEmpty,
+           let localImg = UIImage(named: localName, in: .main, with: nil) ?? EyeChartResourceBundle.image(named: localName) {
+            Image(uiImage: localImg)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .clipped()
+        } else if let bundledName = option.bundledPreviewImageName,
+                  !bundledName.isEmpty,
+                  let bundledImg = THLTVTopShelfResourceBundle.shared.image(named: bundledName) {
+            Image(uiImage: bundledImg)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .clipped()
+        } else {
+            Image(systemName: "app.badge.fill")
+                .font(.system(size: 36))
+                .foregroundStyle(EyeChartTheme.primary)
         }
     }
 
@@ -365,5 +673,92 @@ struct EyeChartSettingsView: View {
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(EyeChartTheme.textPrimary)
         }
+        .padding(.vertical, 14)
+    }
+}
+
+private struct SettingsSectionNavButton: View {
+    let title: String
+    let subtitle: String
+    let iconName: String
+    let isSelected: Bool
+    let isFocused: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                    .fill(isFocused ? Color.white : (isSelected ? EyeChartTheme.primary : Color.clear))
+                    .frame(width: 4, height: isFocused ? 28 : 22)
+
+                Image(systemName: iconName)
+                    .font(.system(size: 20, weight: isFocused || isSelected ? .bold : .semibold))
+                    .foregroundStyle(isFocused ? .white : (isSelected ? EyeChartTheme.primaryHover : EyeChartTheme.textSecondary))
+                    .frame(width: 28)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 19, weight: isFocused ? .heavy : (isSelected ? .bold : .semibold), design: .rounded))
+                        .foregroundStyle(isFocused ? .white : EyeChartTheme.textPrimary)
+                        .lineLimit(1)
+
+                    Text(subtitle)
+                        .font(.system(size: 12, weight: .regular))
+                        .foregroundStyle(isFocused ? Color.white.opacity(0.88) : EyeChartTheme.textSecondary)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 6)
+
+                if isFocused {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white)
+                } else if isSelected {
+                    Circle()
+                        .fill(EyeChartTheme.primary)
+                        .frame(width: 7, height: 7)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 14)
+        }
+        .buttonStyle(SettingsSectionNavButtonStyle(isSelected: isSelected, isFocused: isFocused))
+        .focusEffectDisabled()
+    }
+}
+
+private struct SettingsSectionNavButtonStyle: ButtonStyle {
+    let isSelected: Bool
+    let isFocused: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(
+                        isFocused
+                        ? AnyShapeStyle(EyeChartTheme.prominentGradient)
+                        : AnyShapeStyle(isSelected ? EyeChartTheme.primary.opacity(0.14) : Color.white.opacity(0.04))
+                    )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(
+                        isFocused
+                        ? Color.white.opacity(0.86)
+                        : (isSelected ? EyeChartTheme.primary.opacity(0.45) : Color.white.opacity(0.07)),
+                        lineWidth: isFocused ? 2.5 : 1.0
+                    )
+            )
+            .scaleEffect(configuration.isPressed ? 0.97 : (isFocused ? 1.03 : 1.0))
+            .shadow(
+                color: isFocused ? EyeChartTheme.focusedShadowColor : .clear,
+                radius: 14,
+                y: 5
+            )
+            .animation(.spring(response: 0.24, dampingFraction: 0.8), value: isFocused)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }

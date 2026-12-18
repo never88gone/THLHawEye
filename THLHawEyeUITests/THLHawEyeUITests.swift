@@ -55,6 +55,10 @@ final class THLHawEyeUITests: XCTestCase {
         XCTAssertTrue(guidedBtn.waitForExistence(timeout: 6))
 
         openSidebarAndSelect(identifier: "nav.settings", captureSidebarName: "eyechart_v3_zh_narrow_sidebar")
+        let desktopBtn = app.buttons["eyechart.settings.openAppIconPicker"]
+        XCTAssertTrue(desktopBtn.waitForExistence(timeout: 8))
+        saveScreenshot(name: "eyechart_v4_zh_settings_desktop")
+
         let contactSection = app.buttons["eyechart.settings.section.contact"]
         XCTAssertTrue(contactSection.waitForExistence(timeout: 8))
         XCTAssertTrue(collapsedIcon.exists, "进入设置后左上角应切换显示当前选中图标")
@@ -188,6 +192,10 @@ final class THLHawEyeUITests: XCTestCase {
         }
         moveFocus(to: targetNav, directions: [.down, .up], maxPerDir: 6)
         XCTAssertTrue(targetNav.hasFocus, "应聚焦左侧导航项 \(identifier)")
+        if identifier == "nav.settings", captureSidebarName != nil {
+            usleep(350_000)
+            saveScreenshot(name: "eyechart_v4_zh_sidebar_on_settings")
+        }
         remote.press(.right)
         usleep(450_000)
     }

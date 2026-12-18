@@ -1,6 +1,7 @@
 /* 侧栏与导航 */
 "app.subtitle" = "标准对数视力表";
 "app.footer.standard" = "Apple TV • GB/T 11533";
+"app.footer.hint" = "左滑或按菜单键呼出导航";
 "tab.testing" = "视力表";
 "tab.calibration" = "校准";
 "tab.history" = "档案";
@@ -112,19 +113,43 @@
 
 /* 设置与反馈 */
 "settings.title" = "应用设置";
-"settings.section.desktop" = "桌面图标与 Top Shelf";
+"settings.subtitle" = "外观、支持与说明";
+"settings.section.desktop" = "桌面与 Top Shelf";
+"settings.section.desktop.subtitle" = "更换主屏图标与顶部封面";
 "settings.section.contact" = "联系反馈";
+"settings.section.contact.subtitle" = "官方频道与问题支持";
 "settings.section.about" = "关于与说明";
+"settings.section.about.subtitle" = "版本信息与使用声明";
 "settings.desktop.title" = "桌面图标与 Top Shelf 外观";
 "settings.desktop.subtitle" = "支持实时更换 Apple TV 桌面应用图标与主屏幕顶部 Top Shelf 展示封面，配置通过本机安全通道同步到桌面扩展。";
-"settings.desktop.icon.title" = "选择桌面图标";
+"settings.desktop.icon.title" = "Apple TV 桌面图标";
+"settings.desktop.icon.desc" = "内置多套 3D 分层桌面图标，进入选择器后点选卡片即自动更换并保存。";
+"settings.desktop.icon.button" = "选择桌面图标";
 "settings.desktop.icon.current" = "当前图标：%@";
+"settings.desktop.icon.current_badge_label" = "当前使用";
 "settings.desktop.icon.default_name" = "默认主图标";
 "settings.desktop.icon.default_subtitle" = "应用默认立体视觉图标";
 "settings.desktop.icon.neon_title" = "流光幻彩玻璃";
 "settings.desktop.icon.neon_subtitle" = "紫蓝渐变立体流光质感";
-"settings.desktop.topshelf.title" = "选择 Top Shelf 展示图";
+"settings.desktop.icon.saved_notice" = "桌面图标已切换为「%@」，返回主屏幕即可查看";
+"settings.desktop.topshelf.title" = "Apple TV 桌面 Top Shelf";
+"settings.desktop.topshelf.desc" = "支持切换「使用 App 原版」及多套全屏高清横幅，点选卡片即自动保存并刷新主屏。";
+"settings.desktop.topshelf.button" = "选择 Top Shelf 展示图";
 "settings.desktop.topshelf.subtitle" = "自定义 Apple TV 主屏幕顶部推荐栏卡片样式与封面";
+"settings.desktop.topshelf.refresh_button" = "刷新系统桌面";
+"settings.desktop.topshelf.mode_label" = "当前模式";
+"settings.desktop.topshelf.cover_label" = "当前封面";
+"settings.desktop.topshelf.mode_original" = "使用 App 原版";
+"settings.desktop.topshelf.cover_original" = "原生静态大图";
+"settings.desktop.topshelf.cover_custom" = "自定义精选横幅";
+"settings.desktop.topshelf.picker_title" = "选择 Top Shelf 展示图";
+"settings.desktop.topshelf.picker_subtitle" = "点击任意卡片即可立即保存并应用到 Apple TV 主屏幕顶部栏";
+"settings.desktop.topshelf.icon_picker_title" = "选择桌面图标";
+"settings.desktop.topshelf.icon_picker_subtitle" = "点击任意图标即可立即切换并保存桌面应用图标";
+"settings.desktop.topshelf.saved_original" = "已切换并保存为「使用 App 原版」Top Shelf";
+"settings.desktop.topshelf.saved_item" = "已保存并应用「%@」Top Shelf，返回桌面即可预览";
+"settings.desktop.topshelf.saved_style" = "已保存并应用「%@」Top Shelf";
+"settings.desktop.topshelf.refreshed_notice" = "已向系统发送 Top Shelf 刷新请求";
 "settings.contact.title" = "联系与支持反馈";
 "settings.contact.subtitle" = "如果您在使用过程中遇到电视尺寸校准疑问或功能建议，欢迎通过下方官方 Telegram 渠道联系我们。";
 "settings.contact.telegram_title" = "官方 Telegram 支持与反馈";
@@ -132,6 +157,7 @@
 "settings.contact.qr_caption" = "手机扫码加入交流反馈";
 "settings.contact.notice" = "请使用手机扫描右侧二维码或在 Telegram 搜索 %@";
 "settings.about.title" = "关于 %@";
+"settings.about.subtitle" = "核心版本规格、国家视力标准参数及使用边界说明";
 "settings.about.version" = "应用版本";
 "settings.about.standard" = "视力表标准";
 "settings.about.standard_value" = "GB/T 11533-2011 对数视力表（5 分记录）";

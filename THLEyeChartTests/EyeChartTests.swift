@@ -1,4 +1,5 @@
 import XCTest
+import THLTVTopShelf
 @testable import THLEyeChartFramework
 
 final class EyeChartTests: XCTestCase {
@@ -51,5 +52,37 @@ final class EyeChartTests: XCTestCase {
         for (key, value) in enDict {
             XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "英文翻译为空: \(key)")
         }
+    }
+
+    func testTopShelfSelectionPersistenceWithResolvedKeychainGroup() throws {
+        let accessGroup = TopShelfKeychainAccessGroupResolver.resolve(sharedSuffix: THLEyeChartSDK.configuration.keychainSharedSuffix)
+        XCTAssertFalse(accessGroup.isEmpty)
+
+        let testKey = "com.thl.tvtopshelf.test.\(UUID().uuidString)"
+        let storage = THLTVTopShelfStorage(keychainAccessGroup: accessGroup, storageKey: testKey)
+        defer { storage.clearSelection(notifySystem: false) }
+
+        let item = THLTVTopShelfItem(
+            id: "test_item_1",
+            title: "Test Banner",
+            subtitle: "Top Shelf",
+            bundledImageName: "ts_thlredguo.jpg",
+            deepLinkPath: "item/test_item_1"
+        )
+        let selection = THLTVTopShelfSelection(
+            style: .carousel,
+            imageShape: .hdtv,
+            sectionTitle: "THLHawEye",
+            selectedItemIDs: [item.id],
+            selectedItems: [item],
+            selectedPresetID: nil,
+            updatedAt: Date()
+        )
+        _ = storage.saveSelection(selection, notifySystem: false)
+
+        let loaded = THLTVTopShelfManager.currentSelection(keychainAccessGroup: accessGroup, storageKey: testKey)
+        XCTAssertNotNil(loaded)
+        XCTAssertEqual(loaded?.style, .carousel)
+        XCTAssertEqual(loaded?.selectedItemIDs, ["test_item_1"])
     }
 }

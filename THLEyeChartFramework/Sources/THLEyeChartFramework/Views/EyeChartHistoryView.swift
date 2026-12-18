@@ -44,7 +44,7 @@ struct EyeChartHistoryView: View {
                         }
                     }
                 }
-                .padding(.top, 76)
+                .padding(.top, 20)
 
                 if store.records.isEmpty {
                     VStack(spacing: 14) {

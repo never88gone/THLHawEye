@@ -1,6 +1,7 @@
 /* Sidebar & Navigation */
 "app.subtitle" = "Standard Eye Chart";
 "app.footer.standard" = "Apple TV • GB/T 11533";
+"app.footer.hint" = "Left / Menu to open navigation";
 "tab.testing" = "Eye Chart";
 "tab.calibration" = "Calibration";
 "tab.history" = "History";
@@ -112,19 +113,43 @@
 
 /* Settings & Feedback */
 "settings.title" = "Settings";
-"settings.section.desktop" = "App Icon & Top Shelf";
-"settings.section.contact" = "Contact & Feedback";
-"settings.section.about" = "About & Info";
+"settings.subtitle" = "Appearance & Support";
+"settings.section.desktop" = "Icon & Top Shelf";
+"settings.section.desktop.subtitle" = "Home icon & top banner";
+"settings.section.contact" = "Contact";
+"settings.section.contact.subtitle" = "Telegram channel & support";
+"settings.section.about" = "About";
+"settings.section.about.subtitle" = "Version & health notice";
 "settings.desktop.title" = "App Icon & Top Shelf Appearance";
 "settings.desktop.subtitle" = "Customize your Apple TV Home Screen icon and Top Shelf banner synced securely to the extension.";
-"settings.desktop.icon.title" = "Choose App Icon";
+"settings.desktop.icon.title" = "Apple TV App Icon";
+"settings.desktop.icon.desc" = "Choose from layered 3D app icons; selecting any card saves and applies immediately.";
+"settings.desktop.icon.button" = "Choose App Icon";
 "settings.desktop.icon.current" = "Active Icon: %@";
+"settings.desktop.icon.current_badge_label" = "Current Icon";
 "settings.desktop.icon.default_name" = "Default App Icon";
 "settings.desktop.icon.default_subtitle" = "Standard layered TV app icon";
 "settings.desktop.icon.neon_title" = "Neon Glass";
 "settings.desktop.icon.neon_subtitle" = "Iridescent layered glass aesthetic";
-"settings.desktop.topshelf.title" = "Choose Top Shelf Artwork";
+"settings.desktop.icon.saved_notice" = "App icon updated to \"%@\". Return to Home Screen to preview.";
+"settings.desktop.topshelf.title" = "Apple TV Top Shelf";
+"settings.desktop.topshelf.desc" = "Switch between the default static banner and built-in HD artwork; changes sync immediately.";
+"settings.desktop.topshelf.button" = "Choose Top Shelf Artwork";
 "settings.desktop.topshelf.subtitle" = "Customize Apple TV Home Screen Top Shelf cards and artwork";
+"settings.desktop.topshelf.refresh_button" = "Refresh Top Shelf";
+"settings.desktop.topshelf.mode_label" = "Active Mode";
+"settings.desktop.topshelf.cover_label" = "Active Artwork";
+"settings.desktop.topshelf.mode_original" = "App Original";
+"settings.desktop.topshelf.cover_original" = "Static Wide Banner";
+"settings.desktop.topshelf.cover_custom" = "Custom Selection";
+"settings.desktop.topshelf.picker_title" = "Choose Top Shelf Artwork";
+"settings.desktop.topshelf.picker_subtitle" = "Select any card to save and apply to your Apple TV Home Screen Top Shelf";
+"settings.desktop.topshelf.icon_picker_title" = "Choose App Icon";
+"settings.desktop.topshelf.icon_picker_subtitle" = "Select any icon to switch and save your Apple TV Home Screen icon";
+"settings.desktop.topshelf.saved_original" = "Switched to App Original Top Shelf.";
+"settings.desktop.topshelf.saved_item" = "Saved \"%@\" Top Shelf artwork. Return to Home Screen to preview.";
+"settings.desktop.topshelf.saved_style" = "Saved \"%@\" Top Shelf style.";
+"settings.desktop.topshelf.refreshed_notice" = "Requested tvOS to reload Top Shelf content.";
 "settings.contact.title" = "Contact & Feedback";
 "settings.contact.subtitle" = "Have screen calibration questions or feature suggestions? Reach out via our official Telegram channel below.";
 "settings.contact.telegram_title" = "Official Telegram Support";
@@ -132,6 +157,7 @@
 "settings.contact.qr_caption" = "Scan with phone to join";
 "settings.contact.notice" = "Scan the QR code on the right or search %@ on Telegram";
 "settings.about.title" = "About %@";
+"settings.about.subtitle" = "Build version, logarithmic chart standard, and usage scope";
 "settings.about.version" = "App Version";
 "settings.about.standard" = "Chart Standard";
 "settings.about.standard_value" = "GB/T 11533-2011 Logarithmic (5-Point)";

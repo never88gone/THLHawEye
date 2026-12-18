@@ -23,7 +23,7 @@ struct EyeChartCalibrationView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 headerCard
-                    .padding(.top, 76)
+                    .padding(.top, 20)
 
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {

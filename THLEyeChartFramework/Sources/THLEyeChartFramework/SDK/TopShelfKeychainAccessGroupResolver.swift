@@ -13,19 +13,43 @@ enum TopShelfKeychainAccessGroupResolver {
             return cached
         }
 
-        let resolved = probeActiveAccessGroup() ?? "\(teamPrefixFallback).\(sharedSuffix)"
+        let resolved = probeActiveAccessGroup(expectedSuffix: sharedSuffix) ?? "\(teamPrefixFallback).\(sharedSuffix)"
         cachedGroups[sharedSuffix] = resolved
         return resolved
     }
 
-    private static func probeActiveAccessGroup() -> String? {
+    private static func probeActiveAccessGroup(expectedSuffix: String) -> String? {
+        if let defaultGroup = probeWritableGroup(explicitGroup: nil) {
+            if defaultGroup == expectedSuffix || defaultGroup.hasSuffix(".\(expectedSuffix)") {
+                return defaultGroup
+            }
+            if let dotIndex = defaultGroup.firstIndex(of: ".") {
+                let prefix = String(defaultGroup[..<dotIndex])
+                let candidate = "\(prefix).\(expectedSuffix)"
+                if let verified = probeWritableGroup(explicitGroup: candidate) {
+                    return verified
+                }
+            }
+        }
+
+        if let direct = probeWritableGroup(explicitGroup: expectedSuffix) {
+            return direct
+        }
+
+        return probeWritableGroup(explicitGroup: nil)
+    }
+
+    private static func probeWritableGroup(explicitGroup: String?) -> String? {
         let account = "probe.\(UUID().uuidString)"
-        let baseQuery: [String: Any] = [
+        var baseQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "com.thl.tvtopshelf.probe",
             kSecAttrAccount as String: account,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
         ]
+        if let explicitGroup, !explicitGroup.isEmpty {
+            baseQuery[kSecAttrAccessGroup as String] = explicitGroup
+        }
 
         var addQuery = baseQuery
         addQuery[kSecValueData as String] = Data([0x01])
