@@ -49,7 +49,7 @@ locales.each do |locale_code, dir_path|
     set = loc.create_app_screenshot_set(attributes: { screenshotDisplayType: "APP_APPLE_TV" })
   end
 
-  existing = set.app_screenshots
+  existing = Array(set.app_screenshots)
   if existing.any?
     puts "  🗑️ 清理旧截图 #{existing.count} 张..."
     existing.each(&:delete!)

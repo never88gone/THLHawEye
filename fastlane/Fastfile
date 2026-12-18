@@ -51,6 +51,7 @@ platform :tvos do
     topshelf_profile = options[:topshelf_profile] || "thlredhaw_topshelf_tvOS_dis"
 
     beijing_build = options[:build_number] || Time.now.getlocal("+08:00").strftime("%Y%m%d%H%M%S")
+    ENV["BUILD_NUMBER"] = beijing_build
     UI.message("Using Build Number: #{beijing_build}")
 
     sh("cd '#{root_dir}' && xcodegen generate && pod install --no-repo-update")
@@ -84,14 +85,27 @@ platform :tvos do
     UI.success("IPA packaged at #{output_dir}/THLHawEye.ipa")
   end
 
+  def review_info_from_env
+    notes_path = File.expand_path("metadata/review_information/notes.txt", __dir__)
+    info = {}
+    info[:notes] = File.read(notes_path).strip if File.exist?(notes_path)
+    info[:first_name] = ENV["ASC_REVIEW_FIRST_NAME"] unless ENV["ASC_REVIEW_FIRST_NAME"].to_s.empty?
+    info[:last_name] = ENV["ASC_REVIEW_LAST_NAME"] unless ENV["ASC_REVIEW_LAST_NAME"].to_s.empty?
+    info[:phone_number] = ENV["ASC_REVIEW_PHONE"] unless ENV["ASC_REVIEW_PHONE"].to_s.empty?
+    info[:email_address] = ENV["ASC_REVIEW_EMAIL"] unless ENV["ASC_REVIEW_EMAIL"].to_s.empty?
+    info
+  end
+
   desc "仅同步 App Store 元数据（描述、关键词、分级、隐私网址、审核备注）"
   lane :upload_metadata do
     api_key = setup_api_key
     deliver(
       api_key: api_key,
+      app_version: "1.0.0",
       skip_binary_upload: true,
       skip_screenshots: true,
-      skip_metadata: false
+      skip_metadata: false,
+      app_review_information: review_info_from_env
     )
   end
 
@@ -130,9 +144,11 @@ platform :tvos do
     if api_key
       deliver(
         api_key: api_key,
+        app_version: "1.0.0",
         ipa: ipa_path,
         skip_screenshots: true,
         skip_metadata: false,
+        app_review_information: review_info_from_env,
         submit_for_review: false
       )
       upload_screenshots
