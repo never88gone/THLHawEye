@@ -33,5 +33,13 @@ post_install do |installer|
         config.build_settings['APPLICATION_EXTENSION_API_ONLY'] = 'NO'
       end
     end
+    if target.name == 'THLTVTopShelf-THLTVTopShelfResources' && target.respond_to?(:resources_build_phase)
+      target.resources_build_phase.files.to_a.each do |bf|
+        p = bf.file_ref ? bf.file_ref.path.to_s : ''
+        if p.end_with?('.jpg') || p.include?('TopShelfImages')
+          target.resources_build_phase.remove_build_file(bf)
+        end
+      end
+    end
   end
 end

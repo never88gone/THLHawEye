@@ -56,7 +56,7 @@ struct EyeChartSettingsView: View {
     }
 
     private var appIconOptions: [THLTVAppIconOption] {
-        var options: [THLTVAppIconOption] = [
+        [
             THLTVAppIconOption(
                 id: "icon.host_default",
                 title: EyeChartL10n.tr("settings.desktop.icon.default_name"),
@@ -65,20 +65,62 @@ struct EyeChartSettingsView: View {
                 previewImageName: "IconPreviewDefault"
             ),
             THLTVAppIconOption(
-                id: "icon.neon_glass",
+                id: "icon.ocean_night",
                 title: EyeChartL10n.tr("settings.desktop.icon.neon_title"),
                 subtitle: EyeChartL10n.tr("settings.desktop.icon.neon_subtitle"),
                 alternateIconName: "AppIconAltNeonGlass",
-                previewImageName: "IconPreviewNeonGlass",
-                bundledPreviewImageName: "icon_preview_primary.jpg"
+                previewImageName: "IconPreviewNeonGlass"
             )
         ]
-        options.append(
-            contentsOf: THLTVAppIconBuiltInCatalog.builtInDemoOptions().filter {
-                $0.alternateIconName != nil
-            }
-        )
-        return options
+    }
+
+    private var customTopShelfItems: [THLTVTopShelfItem] {
+        let scheme = config.urlScheme.trimmingCharacters(in: .whitespacesAndNewlines)
+        func link(_ action: String, id: String) -> String? {
+            scheme.isEmpty ? nil : "\(scheme)://topshelf/\(action)/\(id)"
+        }
+        return [
+            THLTVTopShelfItem(
+                id: "eyecare.aurora",
+                title: EyeChartL10n.tr("settings.desktop.topshelf.item.aurora_title"),
+                subtitle: EyeChartL10n.tr("settings.desktop.topshelf.item.aurora_subtitle"),
+                artworkStyle: .auroraCinema,
+                symbolName: "eye.fill",
+                deepLinkPath: link("item", id: "eyecare.aurora"),
+                playActionPath: link("play", id: "eyecare.aurora"),
+                isBuiltIn: true
+            ),
+            THLTVTopShelfItem(
+                id: "eyecare.midnight",
+                title: EyeChartL10n.tr("settings.desktop.topshelf.item.midnight_title"),
+                subtitle: EyeChartL10n.tr("settings.desktop.topshelf.item.midnight_subtitle"),
+                artworkStyle: .midnightStar,
+                symbolName: "moon.stars.fill",
+                deepLinkPath: link("item", id: "eyecare.midnight"),
+                playActionPath: link("play", id: "eyecare.midnight"),
+                isBuiltIn: true
+            ),
+            THLTVTopShelfItem(
+                id: "eyecare.warm",
+                title: EyeChartL10n.tr("settings.desktop.topshelf.item.warm_title"),
+                subtitle: EyeChartL10n.tr("settings.desktop.topshelf.item.warm_subtitle"),
+                artworkStyle: .goldenStage,
+                symbolName: "sun.max.fill",
+                deepLinkPath: link("item", id: "eyecare.warm"),
+                playActionPath: link("play", id: "eyecare.warm"),
+                isBuiltIn: true
+            ),
+            THLTVTopShelfItem(
+                id: "eyecare.minimal",
+                title: EyeChartL10n.tr("settings.desktop.topshelf.item.minimal_title"),
+                subtitle: EyeChartL10n.tr("settings.desktop.topshelf.item.minimal_subtitle"),
+                artworkStyle: .minimalGeo,
+                symbolName: "ruler.fill",
+                deepLinkPath: link("item", id: "eyecare.minimal"),
+                playActionPath: link("play", id: "eyecare.minimal"),
+                isBuiltIn: true
+            )
+        ]
     }
 
     private var currentIconOption: THLTVAppIconOption {
@@ -138,7 +180,8 @@ struct EyeChartSettingsView: View {
             defaultStyle: .carousel,
             theme: theme,
             originalTopShelfPreviewImageName: "OriginalTopShelfPreview",
-            includeBuiltInPresets: true,
+            customItems: customTopShelfItems,
+            includeBuiltInPresets: false,
             appIconOptions: appIconOptions,
             onSelectionSaved: { saved in
                 activeSelection = saved
