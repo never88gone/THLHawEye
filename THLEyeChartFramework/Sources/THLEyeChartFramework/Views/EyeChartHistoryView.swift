@@ -75,6 +75,7 @@ struct EyeChartHistoryView: View {
             .padding(.horizontal, 44)
             .padding(.bottom, 36)
         }
+        .scrollClipDisabled()
         .onExitCommand {
             onRequestFocusSidebar()
         }

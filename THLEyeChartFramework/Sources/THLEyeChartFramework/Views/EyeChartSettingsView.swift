@@ -232,7 +232,7 @@ struct EyeChartSettingsView: View {
                         .accessibilityIdentifier("eyechart.settings.section.\(section.rawValue)")
                     }
                 }
-                .padding(14)
+                .padding(18)
                 .background(
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .fill(EyeChartTheme.surfaceElevated.opacity(0.95))
@@ -265,11 +265,11 @@ struct EyeChartSettingsView: View {
                         aboutPanel
                     }
                 }
-                .padding(.top, 18)
-                .padding(.horizontal, 14)
-                .padding(.bottom, 48)
+                .padding(.top, 24)
+                .padding(.horizontal, 28)
+                .padding(.bottom, 56)
             }
-            .clipShape(Rectangle().inset(by: -36))
+            .scrollClipDisabled()
             .id(selectedSection)
             .focusSection()
             .onMoveCommand { direction in
@@ -547,7 +547,9 @@ struct EyeChartSettingsView: View {
                     .padding(24)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
-                .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 22))
+                .buttonStyle(EyeChartCardButtonStyle(cornerRadius: 22, focusedScale: 1.018))
+                .padding(.horizontal, 4)
+                .padding(.vertical, 4)
                 .focusEffectDisabled()
                 .accessibilityIdentifier("eyechart.settings.telegramCard")
 

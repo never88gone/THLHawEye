@@ -58,14 +58,30 @@ final class THLHawEyeUITests: XCTestCase {
         let desktopBtn = app.buttons["eyechart.settings.openAppIconPicker"]
         XCTAssertTrue(desktopBtn.waitForExistence(timeout: 8))
         saveScreenshot(name: "eyechart_v4_zh_settings_desktop")
+        moveFocus(to: desktopBtn, directions: [.right, .down], maxPerDir: 6)
+        XCTAssertTrue(desktopBtn.hasFocus, "应聚焦选择桌面图标按钮")
+        saveScreenshot(name: "eyechart_v5_desktop_btn_focused")
 
+        let desktopSection = app.buttons["eyechart.settings.section.desktop"]
         let contactSection = app.buttons["eyechart.settings.section.contact"]
         XCTAssertTrue(contactSection.waitForExistence(timeout: 8))
         XCTAssertTrue(collapsedIcon.exists, "进入设置后左上角应切换显示当前选中图标")
-        moveFocus(to: contactSection, directions: [.down, .left], maxPerDir: 4)
+        moveFocus(to: desktopSection, directions: [.left], maxPerDir: 2)
+        moveFocus(to: contactSection, directions: [.down, .up], maxPerDir: 4)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["eyechart.settings.telegramCard"].waitForExistence(timeout: 6))
+        let telegramCard = app.buttons["eyechart.settings.telegramCard"]
+        XCTAssertTrue(telegramCard.waitForExistence(timeout: 6))
         saveScreenshot(name: "eyechart_v3_zh_settings")
+        moveFocus(to: telegramCard, directions: [.right, .down], maxPerDir: 6)
+        XCTAssertTrue(telegramCard.hasFocus, "应聚焦 Telegram 反馈卡片")
+        saveScreenshot(name: "eyechart_v5_telegram_focused")
+
+        openSidebarAndSelect(identifier: "nav.calibration")
+        let size32 = app.buttons["eyechart.calibration.size.32"]
+        XCTAssertTrue(size32.waitForExistence(timeout: 6))
+        moveFocus(to: size32, directions: [.right, .left, .down], maxPerDir: 4)
+        XCTAssertTrue(size32.hasFocus, "应聚焦最左侧 32\" 尺寸按钮")
+        saveScreenshot(name: "eyechart_v5_calibration_focused")
     }
 
     func test02_EnglishLocalizationMode() throws {
@@ -182,7 +198,7 @@ final class THLHawEyeUITests: XCTestCase {
 
     private func openSidebarAndSelect(identifier: String, captureSidebarName: String? = nil) {
         let targetNav = app.buttons[identifier]
-        if !targetNav.isHittable {
+        for _ in 0..<2 where !targetNav.isHittable {
             remote.press(.menu)
             sleep(1)
         }

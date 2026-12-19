@@ -203,7 +203,7 @@ public struct EyeChartRootView: View {
                     .accessibilityIdentifier("nav.\(tab.rawValue)")
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
             .focusSection()
             .defaultFocus($focusedNavTab, selectedTab)
 

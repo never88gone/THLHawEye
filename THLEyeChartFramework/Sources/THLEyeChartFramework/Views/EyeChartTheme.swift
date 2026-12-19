@@ -83,12 +83,14 @@ enum EyeChartTheme {
 struct EyeChartCardButtonStyle: ButtonStyle {
     var cornerRadius: CGFloat = 16
     var isSelected: Bool = false
+    var focusedScale: CGFloat = 1.04
 
     func makeBody(configuration: Configuration) -> some View {
         EyeChartCardBody(
             configuration: configuration,
             cornerRadius: cornerRadius,
-            isSelected: isSelected
+            isSelected: isSelected,
+            focusedScale: focusedScale
         )
     }
 
@@ -97,6 +99,7 @@ struct EyeChartCardButtonStyle: ButtonStyle {
         let configuration: Configuration
         let cornerRadius: CGFloat
         let isSelected: Bool
+        let focusedScale: CGFloat
 
         var body: some View {
             configuration.label
@@ -117,7 +120,7 @@ struct EyeChartCardButtonStyle: ButtonStyle {
                             lineWidth: isFocused ? 3.5 : 1.2
                         )
                 )
-                .scaleEffect(configuration.isPressed ? 0.97 : (isFocused ? 1.04 : 1.0))
+                .scaleEffect(configuration.isPressed ? 0.98 : (isFocused ? focusedScale : 1.0))
                 .shadow(
                     color: isFocused ? EyeChartTheme.focusedShadowColor : .clear,
                     radius: 14,

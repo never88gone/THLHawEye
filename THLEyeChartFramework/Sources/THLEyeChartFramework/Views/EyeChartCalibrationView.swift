@@ -136,6 +136,7 @@ struct EyeChartCalibrationView: View {
             .padding(.horizontal, 44)
             .padding(.bottom, 36)
         }
+        .scrollClipDisabled()
         .onChange(of: focusTrigger) { _, _ in
             focusedSize = EyeChartCalibrationEngine.commonTVSizesInches.first
         }

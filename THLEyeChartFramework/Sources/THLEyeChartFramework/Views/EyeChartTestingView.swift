@@ -216,6 +216,7 @@ struct EyeChartTestingView: View {
                 .padding(.bottom, 20)
                 .frame(minHeight: geo.size.height, alignment: .center)
             }
+            .scrollClipDisabled()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
@@ -562,6 +563,7 @@ struct EyeChartTestingView: View {
             }
             .padding(44)
         }
+        .scrollClipDisabled()
     }
 
     private func eyeResultCard(title: String, value: Double?, accent: Color) -> some View {
