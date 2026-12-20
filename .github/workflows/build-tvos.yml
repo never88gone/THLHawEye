@@ -12,6 +12,13 @@ on:
         type: boolean
         default: true
 
+concurrency:
+  group: thlhaweye-tvos-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TZ: "Asia/Shanghai"
+
 jobs:
   build-tvos:
     name: Apple tvOS 构建与打包 (THLHawEye)
@@ -26,13 +33,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 生成 Xcode 工程并应用可选构建叠加层
+      - name: 安装 XcodeGen 与生成工程并应用构建叠加层
         env:
           THLHAWEYE_OVERLAY_B64: ${{ secrets.THLHAWEYE_OVERLAY_B64 }}
         run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
           xcodegen generate
           python3 .github/ci/apply_overlay.py
-          pod install
+          pod install --repo-update
 
       - name: 配置 tvOS 发布签名环境
         id: signing
@@ -103,8 +113,18 @@ jobs:
             exit 0
           fi
           mkdir -p ~/.appstoreconnect/private_keys
-          echo "$PRIVATE_KEY_B64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
-          xcrun altool --upload-app --type appletvos --file "$IPA_PATH" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+          if [[ "$PRIVATE_KEY_B64" == *"BEGIN PRIVATE KEY"* ]]; then
+            printf '%s\n' "$PRIVATE_KEY_B64" > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
+          else
+            echo "$PRIVATE_KEY_B64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
+          fi
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
+          xcrun altool --upload-app -f "$IPA_PATH" -t appletvos --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+
+      - name: 清理钥匙串与临时凭证
+        if: always()
+        run: |
+          security delete-keychain build.keychain 2>/dev/null || true
           rm -rf ~/.appstoreconnect
 
       - name: 上传未签名或已签名构建产物
