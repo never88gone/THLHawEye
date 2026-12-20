@@ -23,9 +23,10 @@ let package = Package(
             dependencies: [
                 .product(name: "THLTVTopShelf", package: "THLTVTopShelf")
             ],
-            path: "THLEyeChartFramework/Sources/THLEyeChartFramework",
+            path: "THLEyeChartFramework",
+            sources: ["Sources/THLEyeChartFramework"],
             resources: [
-                .process("../../Resources")
+                .process("Resources")
             ]
         )
     ]
