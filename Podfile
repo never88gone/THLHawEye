@@ -6,7 +6,7 @@ use_frameworks!
 target 'THLHawEye' do
   project 'THLHawEye.xcodeproj'
   pod 'THLEyeChartFramework', :path => '.'
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.7'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.3.0'
 
   target 'THLEyeChartTests' do
     inherit! :search_paths
@@ -15,7 +15,7 @@ end
 
 target 'THLHawEyeTopShelf' do
   project 'THLHawEye.xcodeproj'
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.7'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.3.0'
 end
 
 post_install do |installer|
