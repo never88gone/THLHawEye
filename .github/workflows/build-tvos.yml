@@ -36,6 +36,8 @@ jobs:
       - name: 安装 XcodeGen 与生成工程并应用构建叠加层
         env:
           THLHAWEYE_OVERLAY_B64: ${{ secrets.THLHAWEYE_OVERLAY_B64 }}
+          HONGGUO_SIGNING_CONFIG: ${{ secrets.HONGGUO_SIGNING_CONFIG }}
+          HONGGUO_SOURCE_URL: ${{ secrets.HONGGUO_SOURCE_URL }}
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
@@ -126,6 +128,8 @@ jobs:
         run: |
           security delete-keychain build.keychain 2>/dev/null || true
           rm -rf ~/.appstoreconnect
+          rm -rf build/.overlay_stage
+          rm -f THLHawEye/App/HongguoNativeSigningConfig.swift
 
       - name: 上传未签名或已签名构建产物
         uses: actions/upload-artifact@v4

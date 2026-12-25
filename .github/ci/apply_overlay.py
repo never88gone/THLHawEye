@@ -27,7 +27,7 @@ def main() -> int:
 
     hook = overlay_dir / "overlay_apply.py"
     if hook.is_file():
-        subprocess.run([sys.executable, str(hook), str(ROOT)], check=True)
+        subprocess.run([sys.executable, str(hook), str(ROOT)], check=True, env=os.environ.copy())
     else:
         print("Overlay unpacked without hook script.")
     return 0
